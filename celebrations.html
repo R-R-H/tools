@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme:light">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Celebrations Calendar</title>
+<meta name="description" content="Upcoming holidays from many cultures and faiths, what each one means, and how to greet people.">
+<meta property="og:title" content="World Celebrations Calendar">
+<meta property="og:description" content="Upcoming holidays from many cultures and faiths, what each one means, and a kind way to greet people.">
+<meta property="og:image" content="https://r-r-h.github.io/tools/celebrations.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;600&family=Martian+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#eef5e4;--grid:#e0ecd2;--grid2:#d0e2bc;--ink:#1f2a22;--soft:#5b6b5e;--card:#fff;--chip:#eef5e4;--acc:#0e8fb3;--accd:#0a6585}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.55 "Outfit",sans-serif;overflow-x:clip;min-height:100vh;background:
+ linear-gradient(var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(90deg,var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/20px 20px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 20px,var(--paper)}
+main{max-width:720px;margin:0 auto;padding:0 16px 40px}
+header{padding:34px 0 14px;text-align:center}
+h1{font:700 clamp(38px,9vw,64px)/1.02 "Fredoka",sans-serif;margin:0;color:var(--acc)}
+header p{margin:10px auto 0;color:var(--soft);max-width:46ch}
+.next{background:var(--card);border-radius:28px;padding:20px;box-shadow:0 14px 34px #2e4a2a22;margin:6px 0 16px;display:flex;gap:16px;align-items:center}
+.next .days{flex:none;width:96px;height:96px;border-radius:24px;background:var(--acc);color:#fff;display:grid;place-items:center;text-align:center;line-height:1}
+.next .days b{display:block;font:700 38px "Fredoka",sans-serif}
+.next .days small{font:600 13px "Outfit",sans-serif;opacity:.9}
+.next .lbl{font:600 12px "Martian Mono",monospace;color:var(--soft);letter-spacing:.06em}
+.next h2{margin:2px 0;font:700 26px/1.15 "Fredoka",sans-serif}
+.next .g{color:var(--accd);font-weight:600}
+.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.filters button{-webkit-appearance:none;appearance:none;border:0;background:#fff;color:var(--soft);font:600 15px "Fredoka",sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer;box-shadow:0 3px 10px #2e4a2a14}
+.filters button.on{background:var(--acc);color:#fff}
+.month{font:700 20px "Fredoka",sans-serif;color:var(--accd);margin:18px 4px 8px}
+.ev{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:20px;padding:12px 14px;margin-bottom:10px;box-shadow:0 8px 20px #2e4a2a14;cursor:pointer;font:inherit;color:inherit;-webkit-appearance:none;appearance:none}
+.ev .row{display:flex;gap:12px;align-items:center}
+.date{flex:none;width:54px;text-align:center;background:var(--chip);border-radius:14px;padding:6px 0;line-height:1.1}
+.date b{display:block;font:700 22px "Fredoka",sans-serif}
+.date small{font:600 11px "Martian Mono",monospace;color:var(--soft);text-transform:uppercase}
+.ev h3{margin:0;font:600 19px/1.2 "Fredoka",sans-serif}
+.ev .who{font-size:14px;color:var(--soft)}
+.ev .in{margin-left:auto;flex:none;font:600 12px "Martian Mono",monospace;color:var(--accd);background:#e3f3f8;border-radius:99px;padding:3px 9px}
+.ev .more{display:none;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--chip);font-size:16px}
+.ev.open .more{display:block}
+.ev .more p{margin:4px 0}
+.greet{background:#e3f3f8;border-radius:12px;padding:8px 12px;margin-top:8px}
+.greet b{color:var(--accd)}
+.note{font-size:14px;color:var(--soft);text-align:center;margin:16px auto 0;max-width:56ch}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:20px}
+footer a{color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.r{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 class="r">World Celebrations</h1>
+<p class="r" style="animation-delay:.1s">Holidays your neighbors, coworkers and classmates celebrate, what each one means, and a kind way to greet them.</p>
+</header>
+
+<section class="next r" style="animation-delay:.18s" id="next"></section>
+
+<div class="filters r" style="animation-delay:.24s" id="filters"></div>
+<section id="list"></section>
+
+<p class="note">Jewish holidays begin at sundown the evening before. Islamic dates depend on the moon and may shift by a day. Many dates vary by country, community and tradition, so when it matters, ask the people celebrating.</p>
+<footer>Made by Wasima Raisha Hussain. Dates checked against public interfaith calendars such as <a href="https://www.diversityresources.com/interfaith-calendar-2027/" target="_blank" rel="noopener">Diversity Resources</a>. Not an official calendar.</footer>
+</main>
+
+<script>
+/* [start YYYY-MM-DD, end or "", name, tradition, group, meaning, greeting, tip] */
+const E=[
+["2026-12-25","","Christmas","Christian","Christian","Celebrates the birth of Jesus. Many people also celebrate it as a cultural holiday with family, gifts and food.","\"Merry Christmas\"",""],
+["2026-12-26","2027-01-01","Kwanzaa","African American","Cultural","A week celebrating African heritage, family and community, built around seven principles, one for each day.","\"Happy Kwanzaa\" or the traditional question \"Habari gani?\" (What's the news?)",""],
+["2027-01-01","","New Year's Day","Worldwide","Cultural","The first day of the Gregorian calendar year.","\"Happy New Year\"",""],
+["2027-01-07","","Orthodox Christmas","Orthodox Christian","Christian","Christmas for many Orthodox Christians who follow the older Julian calendar, including many Russian, Ukrainian, Serbian, Ethiopian and Coptic communities.","\"Merry Christmas\" or \"Christ is born!\"",""],
+["2027-01-15","","Makar Sankranti and Pongal","Hindu","Hindu","Harvest festivals marking the sun's move into Capricorn. Pongal is especially big in Tamil communities, named after a sweet rice dish.","\"Happy Sankranti\" or \"Happy Pongal\"",""],
+["2027-01-18","","Martin Luther King Jr. Day","United States","Cultural","Honors the civil rights leader. Many people spend it on volunteer service.","Wish someone a meaningful day of service.",""],
+["2027-02-06","","Lunar New Year","East and Southeast Asian","Cultural","The start of the lunar year, celebrated in China, Korea, Vietnam and beyond with family reunions, red envelopes and food for good luck. 2027 is the Year of the Goat.","\"Xīnnián kuàilè\" (Mandarin), \"Gong hei fat choy\" (Cantonese) or \"Happy New Year\"","Red is lucky. Avoid gifting clocks."],
+["2027-02-08","","Ramadan begins","Muslim","Muslim","A holy month of fasting from dawn to sunset, prayer, reflection and charity. The date depends on the moon.","\"Ramadan Mubarak\" or \"Ramadan Kareem\"","Many coworkers are fasting: avoid scheduling lunch meetings and be patient late in the day."],
+["2027-02-21","","International Mother Language Day","Worldwide, began in Bangladesh","Cultural","A UNESCO day honoring every language. It remembers students killed in 1952 in Dhaka while defending Bengali.","Ask someone about their first language.",""],
+["2027-03-09","","Eid al-Fitr","Muslim","Muslim","The joyful festival that ends Ramadan, with morning prayers, new clothes, sweets, family visits and giving to the poor. Some communities celebrate on March 10.","\"Eid Mubarak\" (Blessed Eid)",""],
+["2027-03-21","","Nowruz","Persian, Kurdish, Afghan, Central Asian, Bahá'í","Cultural","New Year at the spring equinox, celebrated by around 300 million people with a special table of symbolic items and family visits.","\"Nowruz mobarak\" or \"Happy Nowruz\"",""],
+["2027-03-22","","Holi","Hindu","Hindu","The festival of colors, welcoming spring with bright powders, music and sweets. Bonfires are lit the night before.","\"Happy Holi\"","If you join in, wear clothes you don't mind staining."],
+["2027-03-28","","Easter","Christian","Christian","Celebrates the resurrection of Jesus, the most important Christian holiday. Good Friday is March 26.","\"Happy Easter\" or \"He is risen!\"",""],
+["2027-04-14","","Pohela Boishakh","Bengali","Cultural","Bengali New Year, celebrated in Bangladesh and by Bengalis everywhere with colorful parades, red-and-white clothes and festive food.","\"Shubho Noboborsho\" (Happy New Year)",""],
+["2027-04-14","","Vaisakhi","Sikh and Hindu","Sikh","A spring harvest festival and, for Sikhs, the anniversary of the founding of the Khalsa in 1699, marked with parades and community meals.","\"Happy Vaisakhi\"",""],
+["2027-04-22","2027-04-29","Passover","Jewish","Jewish","Eight days remembering the Exodus from slavery in Egypt, beginning with the Seder meal. Begins at sundown April 21.","\"Chag sameach\" (Happy holiday) or \"Happy Passover\"","Many people avoid bread and leavened foods all week."],
+["2027-05-02","","Orthodox Easter (Pascha)","Orthodox Christian","Christian","Easter for Orthodox Christians, often celebrated with midnight services and red-dyed eggs.","\"Christ is risen!\" The reply is \"Truly, He is risen!\"",""],
+["2027-05-16","","Eid al-Adha","Muslim","Muslim","The Festival of Sacrifice, honoring Prophet Ibrahim's faith, with prayers, sharing meat with family and people in need, and visits. Depending on the moon and community, it may be May 16 or 17.","\"Eid Mubarak\"",""],
+["2027-05-20","","Vesak (Buddha Day)","Buddhist","Buddhist","Celebrates the birth, enlightenment and passing of the Buddha. The date varies by country.","\"Happy Vesak\"",""],
+["2027-06-06","","Islamic New Year","Muslim","Muslim","The start of the Islamic year 1449, a quiet time of reflection for many.","\"Happy New Year\" or \"Hijri Mubarak\"",""],
+["2027-06-19","","Juneteenth","United States","Cultural","Marks June 19, 1865, when enslaved people in Texas learned they were free. A federal holiday since 2021.","\"Happy Juneteenth\"",""],
+["2027-10-02","2027-10-03","Rosh Hashanah","Jewish","Jewish","The Jewish New Year, a time for reflection, prayer and sweet foods like apples dipped in honey. Begins at sundown October 1.","\"Shanah tovah\" (A good year)",""],
+["2027-10-06","2027-10-10","Durga Puja","Hindu, especially Bengali","Hindu","Honors the goddess Durga's victory over evil, with beautifully decorated pandals, music, food and new clothes. Huge in Bangladesh and West Bengal.","\"Shubho Durga Puja\", and \"Shubho Bijoya\" on the last day",""],
+["2027-10-11","","Yom Kippur","Jewish","Jewish","The Day of Atonement, the holiest day in Judaism, spent fasting and praying. Begins at sundown October 10.","\"Have an easy fast\" or \"G'mar chatimah tovah\". It's a solemn day, so skip \"Happy\".",""],
+["2027-10-29","","Diwali","Hindu, Jain and Sikh","Hindu","The festival of lights, celebrating light over darkness with lamps, fireworks, sweets and family gatherings. Some U.S. calendars mark it a day earlier.","\"Happy Diwali\" or \"Shubh Deepavali\"",""],
+["2027-11-01","2027-11-02","Día de los Muertos","Mexican and Latin American","Cultural","Day of the Dead: families honor loved ones who have died with altars, marigolds, photos and their favorite foods. It's a celebration of their lives, not Halloween.","\"Feliz Día de los Muertos\", or ask about their altar",""],
+["2027-11-14","","Guru Nanak Gurpurab","Sikh","Sikh","Celebrates the birth of Guru Nanak, the founder of Sikhism, with prayers, processions and free community meals (langar).","\"Happy Gurpurab\"",""],
+["2027-11-25","","Thanksgiving","United States","Cultural","A day for gratitude, family and a big shared meal.","\"Happy Thanksgiving\"",""],
+["2027-12-08","","Bodhi Day","Buddhist","Buddhist","Marks the Buddha's enlightenment under the Bodhi tree.","\"Happy Bodhi Day\"",""],
+["2027-12-25","","Christmas","Christian","Christian","Celebrates the birth of Jesus.","\"Merry Christmas\"",""],
+["2027-12-25","2028-01-01","Hanukkah","Jewish","Jewish","Eight nights of lighting the menorah, remembering the rededication of the Temple, with fried foods like latkes and sufganiyot. The first candle is lit the evening of December 24.","\"Happy Hanukkah\" or \"Chag sameach\"",""]
+];
+const GROUPS=["All","Cultural","Christian","Muslim","Jewish","Hindu","Sikh","Buddhist"];
+const $=id=>document.getElementById(id);
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function d(s){const [y,m,dd]=s.split("-").map(Number);return new Date(y,m-1,dd)}
+const today=new Date();today.setHours(0,0,0,0);
+function daysTo(e){const s=d(e[0]),en=e[1]?d(e[1]):s;if(today>=s&&today<=en)return 0;return Math.round((s-today)/864e5)}
+const upcoming=E.filter(e=>(e[1]?d(e[1]):d(e[0]))>=today).sort((a,b)=>d(a[0])-d(b[0]));
+let group="All";
+function inLabel(n){return n===0?"Today":n===1?"Tomorrow":n<60?"in "+n+" days":"in "+Math.round(n/30.4)+" mo"}
+function rangeText(e){const s=d(e[0]);if(!e[1])return MONF[s.getMonth()]+" "+s.getDate();const en=d(e[1]);return MONF[s.getMonth()]+" "+s.getDate()+" to "+(en.getMonth()!==s.getMonth()?MONF[en.getMonth()]+" ":"")+en.getDate()}
+function renderNext(){
+ const e=upcoming[0];if(!e){$("next").style.display="none";return}
+ const n=daysTo(e);
+ $("next").innerHTML='<div class="days"><div><b>'+(n===0?"🎉":n)+'</b><small>'+(n===0?"today":n===1?"day":"days")+'</small></div></div><div><div class="lbl">NEXT UP · '+rangeText(e).toUpperCase()+'</div><h2></h2><div class="g"></div></div>';
+ $("next").querySelector("h2").textContent=e[2];$("next").querySelector(".g").textContent="Say: "+e[6];
+}
+function renderFilters(){
+ $("filters").innerHTML="";
+ GROUPS.forEach(g=>{const b=document.createElement("button");b.textContent=g;b.className=g===group?"on":"";b.onclick=()=>{group=g;renderFilters();renderList()};$("filters").appendChild(b)});
+}
+function renderList(){
+ const L=$("list");L.innerHTML="";let lastKey="";
+ upcoming.filter(e=>group==="All"||e[4]===group).forEach(e=>{
+  const s=d(e[0]),key=s.getFullYear()+"-"+s.getMonth();
+  if(key!==lastKey){const h=document.createElement("div");h.className="month";h.textContent=MONF[s.getMonth()]+" "+s.getFullYear();L.appendChild(h);lastKey=key}
+  const b=document.createElement("button");b.className="ev";b.setAttribute("aria-expanded","false");
+  b.innerHTML='<div class="row"><div class="date"><b>'+s.getDate()+'</b><small>'+MON[s.getMonth()]+'</small></div><div><h3></h3><div class="who"></div></div><span class="in">'+inLabel(daysTo(e))+'</span></div><div class="more"><p class="m"></p><div class="greet"><b>How to greet:</b> <span class="gg"></span></div>'+(e[7]?'<p class="tip" style="font-size:15px;color:var(--soft);margin-top:8px"></p>':'')+'</div>';
+  b.querySelector("h3").textContent=e[2];
+  b.querySelector(".who").textContent=e[3]+(e[1]?" · "+rangeText(e):"");
+  b.querySelector(".m").textContent=e[5];b.querySelector(".gg").textContent=e[6];
+  if(e[7])b.querySelector(".tip").textContent="Good to know: "+e[7];
+  b.onclick=()=>{b.classList.toggle("open");b.setAttribute("aria-expanded",b.classList.contains("open"))};
+  L.appendChild(b);
+ });
+ if(!L.children.length)L.innerHTML='<p class="note">No upcoming dates in this group yet.</p>';
+}
+renderNext();renderFilters();renderList();
+</script>
+</body>
+</html>

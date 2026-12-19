@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme:light">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Would You Do?</title>
+<meta name="description" content="Quick emergency scenarios: fire, gas smell, power outage, winter storm, flood. Pick what you'd do and learn the safe move.">
+<meta property="og:title" content="What Would You Do?">
+<meta property="og:description" content="Quick emergency scenarios: fire, gas smell, power outage, winter storm, flood. Pick what you'd do and learn the safest move.">
+<meta property="og:image" content="https://r-r-h.github.io/tools/what-would-you-do.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;600&family=Martian+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#eef5e4;--grid:#e0ecd2;--grid2:#d0e2bc;--ink:#1f2a22;--soft:#5b6b5e;--card:#fff;--chip:#eef5e4;--acc:#d9640f;--accd:#a34806;--ok:#2e9e4f;--bad:#e8604c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.55 "Outfit",sans-serif;overflow-x:clip;min-height:100vh;background:
+ linear-gradient(var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(90deg,var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/20px 20px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 20px,var(--paper)}
+main{max-width:640px;margin:0 auto;padding:0 16px 40px}
+header{padding:34px 0 16px;text-align:center}
+h1{font:700 clamp(40px,9.5vw,66px)/1.02 "Fredoka",sans-serif;margin:0;color:var(--acc)}
+header p{margin:10px auto 0;color:var(--soft);max-width:44ch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.chip{background:var(--chip);border-radius:16px;padding:8px 12px}
+.chip small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:600}
+.chip b{font:700 22px "Martian Mono",monospace}
+.card{background:var(--card);border-radius:28px;padding:20px 18px 22px;box-shadow:0 14px 34px #2e4a2a22}
+.scene{display:flex;gap:14px;align-items:flex-start;background:#fff6ec;border-radius:20px;padding:14px}
+.icon{flex:none;width:54px;height:54px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px #1f2a2212}
+.icon svg{width:32px;height:32px}
+.tag{font:600 12px "Martian Mono",monospace;color:var(--accd);letter-spacing:.05em}
+.sit{margin:2px 0 0;font-size:18px;font-weight:600}
+.q{font:600 19px "Fredoka",sans-serif;margin:16px 0 10px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font:16px/1.4 "Outfit",sans-serif;color:var(--ink);background:var(--chip);border:2px solid transparent;border-radius:16px;padding:12px 14px;cursor:pointer;-webkit-appearance:none;appearance:none;transition:background .15s,border-color .15s}
+.opt:hover{border-color:var(--grid2)}
+.opt.right{background:#e5f5e9;border-color:var(--ok)}
+.opt.wrong{background:#fdebe7;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.why{display:none;margin-top:14px;border-radius:18px;padding:14px 16px;background:#fff6ec}
+.why.show{display:block;animation:rise .4s both}
+.why h3{margin:0 0 4px;font:700 20px "Fredoka",sans-serif}
+.why p{margin:6px 0}
+.src{font-size:13px;color:var(--soft)}
+.btn{-webkit-appearance:none;appearance:none;font:600 20px "Fredoka",sans-serif;border:0;border-radius:999px;padding:13px 18px;cursor:pointer;color:#fff;background:var(--acc);box-shadow:0 4px 0 var(--accd);width:100%;margin-top:14px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accd)}
+.end{text-align:center}
+.big{font:700 64px "Fredoka",sans-serif;color:var(--acc);line-height:1}
+.list{text-align:left;background:var(--chip);border-radius:18px;padding:14px 18px;margin:16px 0}
+.list h3{margin:0 0 6px;font:600 19px "Fredoka",sans-serif}
+.list ul{margin:0;padding-left:20px}
+.list li{margin:5px 0}
+.legal{margin-top:16px;background:#fff6ec;border:1.5px solid #f2d2b4;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.5;text-align:left}
+.legal b{font:700 16px "Fredoka",sans-serif;color:var(--accd)}
+.legal p{margin:6px 0 0}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:20px}
+footer a{color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.r{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 class="r">What Would You Do?</h1>
+<p class="r" style="animation-delay:.1s">Real-life emergencies in 10 quick scenarios. Pick what you'd do, then learn the safest move. Knowing it ahead of time is what helps in the moment.</p>
+</header>
+
+<div class="stats r" style="animation-delay:.18s">
+ <div class="chip"><small>Scenario</small><b id="num">1/10</b></div>
+ <div class="chip"><small>Safe calls</small><b id="score">0</b></div>
+ <div class="chip"><small>Best</small><b id="best">0</b></div>
+</div>
+
+<section class="card r" id="game" style="animation-delay:.26s">
+ <div class="scene"><div class="icon" id="icon"></div><div><div class="tag" id="tag"></div><p class="sit" id="sit"></p></div></div>
+ <div class="q">What do you do first?</div>
+ <div class="opts" id="opts"></div>
+ <div class="why" id="why"><h3 id="wTitle"></h3><p id="wBody"></p><p class="src" id="wSrc"></p><button class="btn" id="next">Next scenario</button></div>
+</section>
+
+<section class="card end" id="end" style="display:none">
+ <div class="big" id="final">0/10</div>
+ <p id="finalMsg" style="font-size:19px;margin:8px 0 0"></p>
+ <div class="list">
+  <h3>Do these this week</h3>
+  <ul>
+   <li>Test your smoke and carbon monoxide alarms.</li>
+   <li>Plan two ways out of every room and a meeting spot outside.</li>
+   <li>Save your gas company's emergency number in your phone.</li>
+   <li>Keep a flashlight, water and phone charger where you can find them in the dark.</li>
+   <li>Put a blanket, scraper and snacks in your car for winter.</li>
+  </ul>
+ </div>
+ <button class="btn" id="again">Play again</button>
+ <div class="legal"><b>Important</b>
+  <p>This is a free learning game with general safety tips from public sources like the National Weather Service, FEMA and the Consumer Product Safety Commission. It is not professional, medical or emergency advice, and every situation is different.</p>
+  <p>In an emergency, call 911 and follow instructions from emergency services and local officials.</p>
+  <p>Provided as is, without any warranty. Use at your own risk. Not affiliated with or endorsed by any government agency. It collects no data.</p>
+ </div>
+</section>
+
+<footer>Made by Wasima Raisha Hussain. Educational only. In an emergency, call 911.</footer>
+</main>
+
+<script>
+const IC={
+fire:'<svg viewBox="0 0 32 32"><path d="M16 3c1 5 7 7 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 0 3 2 4 3 4-1-4 0-8 1-11z" fill="#e8604c"/><path d="M16 17c.6 2.5 3 3.4 3 6a3 3 0 0 1-6 0c0-1.8 1.4-3 3-6z" fill="#ffc44d"/></svg>',
+gas:'<svg viewBox="0 0 32 32"><path d="M10 26c-3-5 3-7 1-12 4 2 6 6 4 12" fill="none" stroke="#2b8a4a" stroke-width="2.4" stroke-linecap="round"/><path d="M17 26c-2-4 3-6 1-10 3 2 5 5 3 10" fill="none" stroke="#7bb661" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="9" r="4" fill="#ffd34d"/></svg>',
+co:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="#fff" stroke="#5b6b5e" stroke-width="2.4"/><circle cx="16" cy="16" r="3.5" fill="#e8604c"/><path d="M7 7l3 3M25 7l-3 3" stroke="#e8604c" stroke-width="2.4" stroke-linecap="round"/></svg>',
+power:'<svg viewBox="0 0 32 32"><path d="M18 3L8 18h7l-2 11 11-16h-7z" fill="#ffc44d" stroke="#a34806" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+snow:'<svg viewBox="0 0 32 32" stroke="#3a7bd5" stroke-width="2.4" stroke-linecap="round"><path d="M16 4v24M5.6 10l20.8 12M5.6 22l20.8-12"/></svg>',
+flood:'<svg viewBox="0 0 32 32" fill="none" stroke="#3a7bd5" stroke-width="2.4" stroke-linecap="round"><path d="M3 14c3-3 5 3 8 0s5 3 8 0 5 3 8 0"/><path d="M3 21c3-3 5 3 8 0s5 3 8 0 5 3 8 0"/></svg>',
+wind:'<svg viewBox="0 0 32 32" fill="none" stroke="#5b6b5e" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h18M6 14h14M9 20h9M12 26h4"/></svg>',
+bolt:'<svg viewBox="0 0 32 32"><path d="M8 14a6 6 0 0 1 11-4 5 5 0 0 1 5 8H9a4 4 0 0 1-1-4z" fill="#cfd8ee"/><path d="M17 18l-4 6h4l-2 5 6-8h-4l2-3z" fill="#ffc44d"/></svg>',
+quake:'<svg viewBox="0 0 32 32" fill="none" stroke="#a34806" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h5l3-8 4 14 4-10 2 4h8"/></svg>',
+pan:'<svg viewBox="0 0 32 32"><ellipse cx="14" cy="20" rx="10" ry="4" fill="#5b6b5e"/><path d="M24 19l6-3" stroke="#5b6b5e" stroke-width="3" stroke-linecap="round"/><path d="M14 6c1 4 5 5 5 10H9c0-4 4-5 5-10z" fill="#e8604c"/></svg>',
+fridge:'<svg viewBox="0 0 32 32"><rect x="8" y="3" width="16" height="26" rx="3" fill="#fff" stroke="#5b6b5e" stroke-width="2.2"/><path d="M8 13h16M12 7v3M12 17v4" stroke="#5b6b5e" stroke-width="2.2" stroke-linecap="round"/></svg>',
+clothes:'<svg viewBox="0 0 32 32"><circle cx="16" cy="7" r="3.5" fill="#5b6b5e"/><path d="M10 28l3-11h6l3 11" fill="none" stroke="#5b6b5e" stroke-width="2.4" stroke-linecap="round"/><path d="M22 14c1 3 4 3 4 6a3 3 0 0 1-6 0c0-2 1-3 2-6z" fill="#e8604c"/></svg>'
+};
+const S=[
+{icon:"fire",tag:"HOME FIRE",sit:"You wake up to the smoke alarm and the hallway is filling with smoke.",
+ opts:["Grab your laptop and important papers first","Get low under the smoke and get out, then call 911 from outside","Open windows to let the smoke out","Hide in the bathroom until it clears"],a:1,
+ why:"Get out and stay out. Smoke rises, so the cleaner air is near the floor. Fire can spread through a home in minutes, so leave belongings behind and call 911 once you're outside. Never go back in.",src:"Source: U.S. Fire Administration and NFPA home fire safety tips."},
+{icon:"fire",tag:"CLOSED DOOR",sit:"You need to get out, but there's a closed door between you and the exit.",
+ opts:["Open it quickly and run through","Feel the door with the back of your hand first. If it's hot, use another way out","Kick it open","Wait for someone to open it"],a:1,
+ why:"A hot door or handle means fire may be on the other side. Use your second way out. If it's cool, open it slowly and be ready to shut it if smoke or heat rushes in.",src:"Source: U.S. Fire Administration home fire escape tips."},
+{icon:"pan",tag:"KITCHEN",sit:"Oil in a frying pan catches fire on the stove.",
+ opts:["Pour water on it","Carry the pan outside","Slide a lid over the pan and turn off the burner","Fan the flames with a towel"],a:2,
+ why:"Covering the pan cuts off the oxygen. Never use water on a grease fire: it can make burning oil splash and spread. Leave the lid on until the pan cools. If the fire grows, get out and call 911.",src:"Source: NFPA cooking fire safety."},
+{icon:"clothes",tag:"ON FIRE",sit:"Your sleeve catches fire while you're cooking.",
+ opts:["Run to the sink","Stop, drop and roll","Wave your arm to put it out","Take your shirt off while standing"],a:1,
+ why:"Running or waving feeds the fire with more air. Stop where you are, drop to the ground, cover your face and roll until the fire is out. Then cool the burn with cool water and get medical help.",src:"Source: U.S. Fire Administration."},
+{icon:"gas",tag:"GAS SMELL",sit:"You walk into your home and smell rotten eggs. It's strong.",
+ opts:["Turn on the lights to look for the leak","Leave right away without touching switches, then call 911 or the gas company from outside","Call the gas company from your kitchen","Light a candle to cover the smell"],a:1,
+ why:"Gas companies add a rotten-egg smell so you'll notice a leak. Any spark, even a light switch, doorbell or phone, could ignite it. Get everyone out, then call from a safe distance and don't go back in until the gas company says it's safe.",src:"Source: state utility commissions and gas company safety guidance."},
+{icon:"co",tag:"CO ALARM",sit:"Your carbon monoxide alarm goes off. You feel a little dizzy.",
+ opts:["Press the button to silence it and go back to sleep","Open a window and stay inside","Get everyone outside to fresh air right away and call 911","Change the alarm's batteries"],a:2,
+ why:"Carbon monoxide has no color or smell and can kill. Dizziness, headache and nausea are warning signs. Get to fresh air first, then call 911 and stay out until responders say it's safe.",src:"Source: CDC and Consumer Product Safety Commission."},
+{icon:"power",tag:"POWER OUTAGE",sit:"The power is out after a storm and you borrowed a gas generator.",
+ opts:["Run it in the garage with the door open","Run it on the back porch by the door","Run it outside at least 20 feet from the house, pointed away from doors and windows","Run it in the basement where it's dry"],a:2,
+ why:"Generator exhaust contains carbon monoxide. Even with doors or windows open, using one inside a home or garage can kill in minutes. Keep it outside, at least 20 feet away, and have a battery CO alarm inside.",src:"Source: Consumer Product Safety Commission, FEMA and CDC."},
+{icon:"fridge",tag:"POWER OUTAGE",sit:"The power has been out for a few hours. What about the food in your fridge?",
+ opts:["Keep the fridge and freezer doors closed as much as possible","Open it every hour to check","Move everything outside","Eat everything right now"],a:0,
+ why:"A closed fridge keeps food cold for about 4 hours, and a full freezer about 48 hours. When in doubt, throw it out: don't taste food to check if it's safe.",src:"Source: USDA food safety guidance for power outages."},
+{icon:"snow",tag:"WINTER STORM",sit:"Your car gets stuck in heavy snow on a back road at night.",
+ opts:["Walk to find help","Stay in the car, clear the exhaust pipe and run the engine about 10 minutes each hour for heat","Keep the engine running all night","Sleep with the windows shut tight and the engine on"],a:1,
+ why:"Walking in a storm is dangerous because you can get lost fast. Stay with your car. A blocked exhaust pipe can fill the car with carbon monoxide, so keep it clear and crack a window while the engine runs. Turn on the dome light so rescuers can see you.",src:"Source: National Weather Service winter safety."},
+{icon:"flood",tag:"FLOOD",sit:"Water is covering the road ahead. It doesn't look deep.",
+ opts:["Drive through slowly","Drive through fast so you don't stall","Turn around and find another way","Get out and walk across"],a:2,
+ why:"Turn Around, Don't Drown. You can't tell how deep water is or whether the road underneath is washed out. Just 6 inches of moving water can knock you off your feet, and 12 inches can carry away a small car.",src:"Source: National Weather Service flood safety."},
+{icon:"wind",tag:"TORNADO",sit:"A tornado warning comes on your phone. You're at home.",
+ opts:["Go outside to see where it is","Go to the lowest floor, to a small room in the middle with no windows","Open the windows","Stand by a big window to watch"],a:1,
+ why:"Put as many walls as you can between you and the outside. A basement, or an interior bathroom or closet on the lowest floor, is safest. Cover your head and neck. Stay away from windows.",src:"Source: National Weather Service tornado safety."},
+{icon:"bolt",tag:"THUNDERSTORM",sit:"You're at the park and you hear thunder.",
+ opts:["Keep playing until you see lightning","Stand under a tall tree","Go inside a building or a hard-topped car right away","Lie flat in the open field"],a:2,
+ why:"When thunder roars, go indoors. If you can hear thunder, you're close enough to be struck. Trees and open fields aren't safe. Wait 30 minutes after the last thunder before going back out.",src:"Source: National Weather Service lightning safety."},
+{icon:"quake",tag:"EARTHQUAKE",sit:"The building starts shaking hard.",
+ opts:["Run outside","Stand in a doorway","Drop, cover and hold on under a sturdy table","Take the elevator down"],a:2,
+ why:"Drop to your hands and knees, cover your head and neck under something sturdy, and hold on until the shaking stops. Running while things fall is how most people get hurt. Never use elevators.",src:"Source: Ready.gov and the Great ShakeOut."}
+];
+const ROUNDS=10;let deck=[],i=0,score=0,best=0,done=false;
+try{best=+localStorage.getItem("wwydBest")||0}catch(e){}
+const $=id=>document.getElementById(id);$("best").textContent=best;
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(){deck=shuffle(S).slice(0,ROUNDS);i=0;score=0;$("score").textContent=0;$("end").style.display="none";$("game").style.display="block";show()}
+function show(){
+ const s=deck[i];done=false;
+ $("num").textContent=(i+1)+"/"+ROUNDS;$("icon").innerHTML=IC[s.icon];$("tag").textContent=s.tag;$("sit").textContent=s.sit;
+ const order=shuffle(s.opts.map((t,k)=>({t,k})));
+ const box=$("opts");box.innerHTML="";
+ order.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.t;b.onclick=()=>pick(o.k,b);b.dataset.k=o.k;box.appendChild(b)});
+ $("why").className="why";
+}
+function pick(k,btn){
+ if(done)return;done=true;const s=deck[i];const right=k===s.a;
+ if(right){score++;$("score").textContent=score}
+ [...$("opts").children].forEach(b=>{b.disabled=true;if(+b.dataset.k===s.a)b.classList.add("right");else if(b===btn)b.classList.add("wrong")});
+ $("wTitle").textContent=right?"Safe call.":"The safer move is highlighted.";
+ $("wTitle").style.color=right?"var(--ok)":"var(--accd)";
+ $("wBody").textContent=s.why;$("wSrc").textContent=s.src;
+ $("why").className="why show";$("next").textContent=i===ROUNDS-1?"See my score":"Next scenario";
+}
+$("next").onclick=()=>{i++;if(i>=ROUNDS)finish();else{show();window.scrollTo({top:$("game").getBoundingClientRect().top+scrollY-90,behavior:"smooth"})}};
+function finish(){
+ $("game").style.display="none";$("end").style.display="block";$("final").textContent=score+"/"+ROUNDS;
+ if(score>best){best=score;try{localStorage.setItem("wwydBest",best)}catch(e){}$("best").textContent=best}
+ $("finalMsg").textContent=score===ROUNDS?"Perfect. You'd keep your cool. Share it with your family.":score>=7?"Great instincts. A couple of these surprise most people.":"These trip up a lot of people. Play again and they'll stick.";
+}
+$("again").onclick=start;
+start();
+</script>
+</body>
+</html>
