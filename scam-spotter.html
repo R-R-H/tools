@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scam Spotter</title>
+<meta name="description" content="Can you tell a scam text from a real one? A quick game that teaches the red flags.">
+<meta property="og:title" content="Scam Spotter">
+<meta property="og:description" content="Scam or legit? A quick game that teaches the red flags in scam texts, emails and calls.">
+<meta property="og:image" content="https://r-r-h.github.io/tools/scam-spotter.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;600&family=Martian+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#eef5e4;--grid:#e0ecd2;--grid2:#d0e2bc;--ink:#1f2a22;--soft:#5b6b5e;--card:#fff;--chip:#eef5e4;--acc:#3a5bb0;--accd:#28417f;--ok:#2e9e4f;--okd:#217038;--bad:#e8604c;--badd:#b94532;--flag:#ffe1d9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.55 "Outfit",sans-serif;overflow-x:clip;min-height:100vh;background:
+ linear-gradient(var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(90deg,var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/20px 20px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 20px,var(--paper)}
+main{max-width:640px;margin:0 auto;padding:0 16px 40px}
+header{padding:34px 0 16px;text-align:center}
+h1{font:700 clamp(44px,10vw,72px)/1 "Fredoka",sans-serif;margin:0;color:var(--acc)}
+header p{margin:10px auto 0;color:var(--soft);max-width:44ch}
+.card{background:var(--card);border-radius:28px;padding:20px 18px 22px;box-shadow:0 14px 34px #2e4a2a22}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.chip{background:var(--chip);border-radius:16px;padding:8px 12px}
+.chip small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:600}
+.chip b{font:700 22px "Martian Mono",monospace}
+.phone{background:#f4f6fb;border-radius:22px;padding:14px;min-height:190px}
+.from{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.av{width:38px;height:38px;border-radius:50%;background:#cfd8ee;display:grid;place-items:center;font:700 16px "Fredoka",sans-serif;color:var(--accd);flex:none}
+.from b{display:block;font-size:15px;overflow-wrap:anywhere}
+.from small{color:var(--soft);font-size:13px}
+.kind{margin-left:auto;font:600 12px "Martian Mono",monospace;background:#fff;border-radius:99px;padding:3px 10px;color:var(--soft);flex:none}
+.bubble{background:#fff;border-radius:18px 18px 18px 6px;padding:12px 14px;box-shadow:0 2px 6px #1f2a2212;overflow-wrap:anywhere;white-space:pre-line}
+.bubble.call{border-radius:18px;font-style:italic}
+.bubble .u{color:#2a62c9;text-decoration:underline}
+.bubble mark{background:transparent;border-radius:5px;transition:background .3s,box-shadow .3s}
+.revealed .bubble mark{background:var(--flag);box-shadow:0 0 0 2px var(--flag)}
+.q{text-align:center;font:600 20px "Fredoka",sans-serif;margin:16px 0 10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{font:600 20px "Fredoka",sans-serif;border:0;border-radius:999px;padding:13px 18px;cursor:pointer;color:#fff;transition:transform .08s}
+.btn:active{transform:translateY(3px)}
+.btn.scam{background:var(--bad);box-shadow:0 4px 0 var(--badd)}
+.btn.legit{background:var(--ok);box-shadow:0 4px 0 var(--okd)}
+.btn.next{background:var(--acc);box-shadow:0 4px 0 var(--accd);width:100%;margin-top:14px}
+.btn:active.scam,.btn:active.legit,.btn:active.next{box-shadow:0 1px 0 #0003}
+.verdict{display:none;margin-top:14px;border-radius:18px;padding:14px 16px}
+.verdict.show{display:block;animation:rise .4s both}
+.verdict.good{background:#e5f5e9}
+.verdict.wrong{background:#fdebe7}
+.verdict h3{margin:0 0 4px;font:700 20px "Fredoka",sans-serif}
+.verdict ul{margin:6px 0 6px;padding-left:20px}
+.verdict li{margin:3px 0}
+.verdict .do{font-weight:600}
+.end{text-align:center}
+.big{font:700 64px "Fredoka",sans-serif;color:var(--acc);line-height:1}
+.rules{text-align:left;background:var(--chip);border-radius:18px;padding:14px 18px;margin:16px 0}
+.rules h3{margin:0 0 6px;font:600 19px "Fredoka",sans-serif}
+.rules ol{margin:0;padding-left:20px}
+.rules li{margin:5px 0}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:20px}
+footer a{color:inherit}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.r{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 class="r">Scam Spotter</h1>
+<p class="r" style="animation-delay:.1s">Scam or legit? Read each message and make the call. You'll learn the red flags scammers use every day.</p>
+</header>
+
+<div class="stats r" style="animation-delay:.18s">
+ <div class="chip"><small>Message</small><b id="num">1/12</b></div>
+ <div class="chip"><small>Spotted</small><b id="score">0</b></div>
+ <div class="chip"><small>Best</small><b id="best">0</b></div>
+</div>
+
+<section class="card r" id="game" style="animation-delay:.26s">
+ <div class="phone" id="phone">
+  <div class="from"><div class="av" id="av">?</div><div><b id="sender"></b><small id="sub"></small></div><span class="kind" id="kind">TEXT</span></div>
+  <div class="bubble" id="msg"></div>
+ </div>
+ <div id="ask">
+  <div class="q">Scam or legit?</div>
+  <div class="choices"><button class="btn scam" id="bScam">Scam</button><button class="btn legit" id="bLegit">Legit</button></div>
+ </div>
+ <div class="verdict" id="verdict"><h3 id="vTitle"></h3><div id="vBody"></div><button class="btn next" id="next">Next message</button></div>
+</section>
+
+<section class="card end" id="end" style="display:none">
+ <div class="big" id="final">0/12</div>
+ <p id="finalMsg" style="font-size:19px;margin:8px 0 0"></p>
+ <div class="rules">
+  <h3>5 rules that stop most scams</h3>
+  <ol>
+   <li><b>Pressure is the tell.</b> "Act now," "final notice," "your account will be closed" are there to stop you thinking.</li>
+   <li><b>Don't tap links in surprise messages.</b> Go to the company's app or a website you type in yourself.</li>
+   <li><b>Gift cards, crypto and wire transfers</b> are how scammers get paid. Real agencies and businesses don't ask for them.</li>
+   <li><b>Never share a code</b> that was texted to you. Nobody legit will ask for it.</li>
+   <li><b>Call back on a number you trust</b>, like the one on your card or bill, not the one in the message.</li>
+  </ol>
+ </div>
+ <p style="font-size:15px;color:var(--soft);margin:0 0 14px">Got a scam text? Forward it to <b>7726</b> (SPAM) and report it at <b>ReportFraud.ftc.gov</b>.</p>
+ <button class="btn next" id="again">Play again</button>
+</section>
+
+<footer>Made by Wasima Raisha Hussain. All messages are made-up examples based on common scams the <a href="https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams" target="_blank" rel="noopener">FTC</a> warns about. Links in them are fake and don't work.</footer>
+</main>
+
+<script>
+/* [[...]] marks a red flag, {{...}} marks a fake link */
+const BANK=[
+{scam:1,kind:"TEXT",from:"+1 (803) 555-0147",sub:"Unknown number",msg:"USPS: Your package is on hold due to an incomplete address. [[Update within 12 hours]] or it will be returned: {{usps-redeliver-help.top}} [[A $1.99 redelivery fee applies.]]",
+ flags:["The Postal Service doesn't text you a link to pay a fee.","A deadline in hours is pressure.","The web address isn't usps.com."],do:"Track packages in the official app or by typing the site yourself. Delete the text."},
+{scam:1,kind:"TEXT",from:"+1 (412) 555-0193",sub:"Unknown number",msg:"Toll Services: You have an [[unpaid toll balance of $4.35]]. Pay now to avoid a [[$50 late fee and license suspension]]: {{ezpay-tolls-portal.com}}",
+ flags:["Fake unpaid toll texts are one of the most reported scams.","A tiny charge plus a scary penalty is a classic hook.","Toll agencies send bills through their own site or by mail."],do:"Log in to your toll account yourself to check. Forward the text to 7726."},
+{scam:0,kind:"TEXT",from:"62345",sub:"Short code",msg:"Your verification code is 482913. It expires in 10 minutes. Don't share this code with anyone. We'll never call you to ask for it.",
+ flags:["You'd only get this right after you asked to sign in.","It has no link and asks you to do nothing.","It warns you not to share the code."],do:"Legit if you just requested it. If you didn't, someone may be trying your account: change your password and never share the code."},
+{scam:1,kind:"TEXT",from:"+1 (646) 555-0112",sub:"Unknown number",msg:"Hi Mum, it's me. I dropped my phone in the sink so [[this is my new number]]. Can you do me a favour? [[I need to pay a bill today]] and my banking app won't work on this phone 🙏",
+ flags:["\"New number\" plus a money request is a well-known family impersonation scam.","They never say their name.","Urgency: it has to be today."],do:"Call or text your child on their old number, or ask a question only they'd know."},
+{scam:0,kind:"TEXT",from:"Your pharmacy",sub:"Saved contact",msg:"Your prescription is ready for pickup at your Main St pharmacy. It will be held for 7 days. Reply STOP to opt out.",
+ flags:["No link, no payment, no personal info requested.","Details match a store you actually use.","A normal hold time instead of a scary deadline."],do:"Legit, as long as you have a prescription there. When in doubt, check the pharmacy app."},
+{scam:1,kind:"CALL",from:"(202) 555-0168",sub:"Caller ID: \"Social Security Admin\"",msg:"\"This is Officer Daniels with the Social Security Administration. [[Your Social Security number has been suspended]] due to suspicious activity. To avoid [[arrest today]], you must [[secure your funds with gift cards]]. Do not hang up.\"",
+ flags:["Social Security numbers don't get \"suspended.\"","Threats of arrest are pressure.","No government agency takes payment in gift cards.","Caller ID can be faked."],do:"Hang up. If you're worried, call Social Security yourself at the number on ssa.gov."},
+{scam:1,kind:"TEXT",from:"+1 (917) 555-0136",sub:"Unknown number",msg:"Hi, is this Amy? We met at the wine event last week 😊 [[Sorry, wrong number!]] You seem nice though. What do you do for work?",
+ flags:["\"Wrong number\" texts are often the start of romance or crypto investment scams.","They try to keep you chatting after admitting the mistake."],do:"Don't reply at all. Block and delete."},
+{scam:0,kind:"EMAIL",from:"Your bank",sub:"Saved contact · bank's own domain",msg:"We noticed a purchase of $482.17 at an electronics store. If this was you, no action is needed. If not, call the number on the back of your card.",
+ flags:["It sends you to the number on your own card, not a number or link in the message.","It doesn't ask for any information.","It comes from the address your bank always uses."],do:"Legit style. To be safe, check your banking app or call the number on your card, never one in a message."},
+{scam:1,kind:"TEXT",from:"+1 (561) 555-0175",sub:"Unknown number",msg:"Bank of America FRAUD ALERT: Did you attempt a purchase of $1,250.00 at Walmart? [[Reply YES or NO.]] An agent will [[call you to verify your identity]].",
+ flags:["Fake fraud alerts are among the top text scams.","Replying tells scammers your number works.","The \"agent\" who calls will ask for codes or tell you to move money."],do:"Don't reply. Open your bank's app or call the number on your card."},
+{scam:1,kind:"EMAIL",from:"Netflix Support",sub:"billing@netflix-accounts-help.com",msg:"[[Dear Customer]], your payment was declined and [[your membership will be suspended within 24 hours]]. Please update your billing details here: {{Update Payment}}",
+ flags:["Generic greeting instead of your name.","The sender's domain isn't netflix.com.","A link to update payment with a deadline."],do:"Open the Netflix app or type the site yourself to check your account."},
+{scam:1,kind:"TEXT",from:"+1 (332) 555-0108",sub:"Unknown number",msg:"Hello! I'm Jenna, a recruiter. We have [[remote part-time work: $300–$800/day]] just liking videos and writing reviews. [[No experience needed.]] Contact me on WhatsApp to start today!",
+ flags:["Huge pay for almost no work.","An unrequested job offer moving you to another app.","These \"task\" jobs later ask you to pay in to unlock earnings."],do:"Delete it. Real recruiters don't promise easy money by text."},
+{scam:0,kind:"TEXT",from:"Dr. Patel's Office",sub:"Saved contact",msg:"Reminder: you have an appointment with Dr. Patel on Thu Jan 8 at 2:30 PM. Reply C to confirm or call our office to reschedule.",
+ flags:["Matches an appointment you booked.","Asks only for a simple reply, no link or payment.","Tells you to call the office you already know."],do:"Legit. Reply or call the office number you already have."},
+{scam:1,kind:"EMAIL",from:"Geek Squad Billing",sub:"geeksquad.renewal@gmail.com",msg:"Thank you for renewing your 3-year protection plan. [[$399.99 will be charged]] to your account today. [[If you did not authorize this, call 1-888-555-0199]] to cancel.",
+ flags:["A surprise invoice you don't recognize is a common trick.","It's sent from a free Gmail account.","The phone number leads to a scammer who asks for remote access to your computer."],do:"Don't call. Check your real bank or store account directly."},
+{scam:1,kind:"TEXT",from:"Your manager",sub:"+1 (718) 555-0127",msg:"Hey, are you free? [[I'm stuck in a meeting]] and need a favor. Can you [[buy 4 Apple gift cards ($100 each)]] for a client? [[Keep this between us]], I'll pay you back today.",
+ flags:["Gift card requests are a top scam payment method.","Secrecy and \"stuck in a meeting\" stop you from checking.","It comes from a number you don't have saved."],do:"Call your manager on their known number or ask in person."},
+{scam:0,kind:"EMAIL",from:"Online store",sub:"Store you ordered from",msg:"Your package with Kitchen Scale was delivered. It was left at your front door. See it any time under Your Orders in the app.",
+ flags:["Matches something you actually ordered.","No payment, login or urgent action requested.","Points you to Your Orders, which you can open in the app yourself."],do:"Legit if you ordered it. Still check orders in the app, not through email links."},
+{scam:1,kind:"TEXT",from:"+1 (305) 555-0151",sub:"Unknown number",msg:"Congratulations! You've been selected to [[receive a $1,000 Walmart gift card]]. [[Claim in the next 30 min]]: {{walmart-rewards-claim.net}}",
+ flags:["Prizes you never entered for are fake.","A short claim window is pressure.","The link isn't walmart.com and will ask for your info or card."],do:"Delete it. Forward to 7726 to help block it."}
+];
+const ROUNDS=12;
+let deck=[],i=0,score=0,best=0,answered=false;
+try{best=+localStorage.getItem("scamBest")||0}catch(e){}
+const $=id=>document.getElementById(id);
+$("best").textContent=best;
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function render(s){return esc(s).replace(/\[\[(.+?)\]\]/g,"<mark>$1</mark>").replace(/\{\{(.+?)\}\}/g,'<span class="u">$1</span>')}
+
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(){
+ const scams=shuffle(BANK.filter(m=>m.scam)),legit=shuffle(BANK.filter(m=>!m.scam));
+ deck=shuffle(scams.slice(0,8).concat(legit.slice(0,4)));
+ i=0;score=0;$("score").textContent=0;
+ $("end").style.display="none";$("game").style.display="block";show();
+}
+function show(){
+ const m=deck[i];answered=false;
+ $("num").textContent=(i+1)+"/"+ROUNDS;
+ $("sender").textContent=m.from;$("sub").textContent=m.sub;$("kind").textContent=m.kind;
+ $("av").textContent=/^[A-Za-z]/.test(m.from)?m.from[0].toUpperCase():"#";
+ const b=$("msg");b.className="bubble"+(m.kind==="CALL"?" call":"");b.innerHTML=render(m.msg);
+ $("phone").classList.remove("revealed");
+ $("ask").style.display="block";$("verdict").className="verdict";
+}
+function answer(saidScam){
+ if(answered)return;answered=true;
+ const m=deck[i],right=(!!m.scam)===saidScam;
+ if(right){score++;$("score").textContent=score}else{$("game").classList.remove("shake");void $("game").offsetWidth;$("game").classList.add("shake")}
+ $("phone").classList.add("revealed");
+ $("ask").style.display="none";
+ const v=$("verdict");v.className="verdict show "+(right?"good":"wrong");
+ $("vTitle").textContent=(right?"Nice catch. ":"Not quite. ")+"This one is "+(m.scam?"a scam.":"legit.");
+ $("vBody").innerHTML=(m.scam?"<b>Red flags:</b>":"<b>Why it's OK:</b>")+"<ul>"+m.flags.map(f=>"<li>"+esc(f)+"</li>").join("")+"</ul><div class='do'>What to do: <span style='font-weight:400'>"+esc(m.do)+"</span></div>";
+ $("next").textContent=i===ROUNDS-1?"See my score":"Next message";
+ $("next").focus({preventScroll:true});
+}
+$("bScam").onclick=()=>answer(true);
+$("bLegit").onclick=()=>answer(false);
+$("next").onclick=()=>{i++;if(i>=ROUNDS)finish();else{show();window.scrollTo({top:$("phone").getBoundingClientRect().top+scrollY-90,behavior:"smooth"})}};
+function finish(){
+ $("game").style.display="none";$("end").style.display="block";
+ $("final").textContent=score+"/"+ROUNDS;
+ if(score>best){best=score;try{localStorage.setItem("scamBest",best)}catch(e){}$("best").textContent=best}
+ $("finalMsg").textContent=score===ROUNDS?"Perfect. Scammers don't stand a chance. Send this to someone you love.":score>=9?"Sharp eye. Share it with family who get lots of texts.":score>=6?"Good start. The rules below catch most of the rest.":"Scammers are good at this. Read the rules below and try again.";
+}
+$("again").onclick=start;
+document.addEventListener("keydown",e=>{if($("game").style.display==="none")return;if(!answered&&(e.key==="s"||e.key==="ArrowLeft"))answer(true);else if(!answered&&(e.key==="l"||e.key==="ArrowRight"))answer(false);else if(answered&&e.key==="Enter"&&document.activeElement!==$("next"))$("next").click()});
+start();
+</script>
+</body>
+</html>

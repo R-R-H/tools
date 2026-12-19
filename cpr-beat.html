@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPR Beat Trainer</title>
+<meta name="description" content="Practice the Hands-Only CPR rhythm: 100 to 120 pushes a minute. Tap along and see how close you get.">
+<meta property="og:title" content="CPR Beat Trainer">
+<meta property="og:description" content="Practice the Hands-Only CPR rhythm: tap along and learn to push 100 to 120 times a minute.">
+<meta property="og:image" content="https://r-r-h.github.io/tools/cpr-beat.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;600&family=Martian+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#eef5e4;--grid:#e0ecd2;--grid2:#d0e2bc;--ink:#1f2a22;--soft:#5b6b5e;--card:#fff;--chip:#eef5e4;--acc:#d6284a;--accd:#a01b36;--ok:#2e9e4f;--slow:#3a7bd5;--fast:#e88a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.55 "Outfit",sans-serif;overflow-x:clip;min-height:100vh;background:
+ linear-gradient(var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(90deg,var(--grid2) 1.5px,transparent 1.5px) 0 0/100px 100px,
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/20px 20px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 20px,var(--paper)}
+main{max-width:640px;margin:0 auto;padding:0 16px 40px}
+header{padding:30px 0 14px;text-align:center}
+h1{font:700 clamp(40px,9vw,66px)/1 "Fredoka",sans-serif;margin:0;color:var(--acc)}
+header p{margin:10px auto 0;color:var(--soft);max-width:46ch}
+.sos{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:2px solid #f3c2cc;border-radius:999px;padding:8px 16px;margin:0 auto 16px;width:max-content;max-width:100%;font-weight:600;font-size:15px}
+.sos a{color:#fff;background:var(--acc);border-radius:99px;padding:4px 14px;text-decoration:none;font:600 15px "Fredoka",sans-serif;flex:none}
+.card{background:var(--card);border-radius:28px;padding:20px 18px 22px;box-shadow:0 14px 34px #2e4a2a22;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chip{background:var(--chip);border-radius:16px;padding:8px 12px;text-align:center}
+.chip small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:600}
+.chip b{font:700 24px "Martian Mono",monospace}
+.gauge{margin:18px 4px 6px;position:relative;height:56px}
+.track{position:absolute;left:0;right:0;top:18px;height:18px;border-radius:99px;background:linear-gradient(90deg,#cfe0f7 0%,#cfe0f7 33.3%,#bfe8c9 33.3%,#bfe8c9 66.6%,#fbe0c0 66.6%)}
+.tick{position:absolute;top:40px;font:500 12px "Martian Mono",monospace;color:var(--soft);transform:translateX(-50%)}
+.needle{position:absolute;top:8px;width:6px;height:38px;border-radius:4px;background:var(--ink);left:50%;transform:translateX(-50%);transition:left .25s ease,background .25s;opacity:.25}
+.needle.live{opacity:1}
+.zone{position:absolute;top:-2px;font:600 12px "Outfit",sans-serif;color:var(--ok);left:50%;transform:translateX(-50%);letter-spacing:.04em}
+.fb{text-align:center;font:700 24px "Fredoka",sans-serif;min-height:36px;margin-top:4px}
+.pad{display:block;margin:12px auto 6px;width:min(260px,70vw);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 42%,#ff6b84,var(--acc) 62%,var(--accd));box-shadow:0 10px 0 var(--accd),0 18px 30px #d6284a44;color:#fff;font:700 26px "Fredoka",sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .06s,box-shadow .06s}
+.pad small{display:block;font:600 14px "Outfit",sans-serif;opacity:.9}
+.pad.down{transform:translateY(8px) scale(.97);box-shadow:0 2px 0 var(--accd),0 8px 16px #d6284a44}
+.row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{font:600 17px "Fredoka",sans-serif;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;background:var(--chip);color:var(--ink);box-shadow:0 3px 0 var(--grid2)}
+.btn.on{background:var(--ink);color:#fff;box-shadow:0 3px 0 #000}
+.hint{text-align:center;color:var(--soft);font-size:14px;margin:6px 0 0}
+.result{display:none;text-align:center;background:var(--chip);border-radius:18px;padding:14px;margin-top:14px}
+.result b{font:700 34px "Fredoka",sans-serif;color:var(--acc)}
+h2{font:700 24px "Fredoka",sans-serif;margin:0 0 10px;color:var(--accd)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;margin:0 0 14px}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 20px "Fredoka",sans-serif}
+.steps b{display:block;font-size:18px}
+.small{font-size:14px;color:var(--soft)}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:20px}
+footer a{color:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.r{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 class="r">CPR Beat Trainer</h1>
+<p class="r" style="animation-delay:.1s">If an adult collapses, pushing hard and fast on their chest can keep them alive until help arrives. Practice the rhythm here: 100 to 120 pushes a minute.</p>
+</header>
+<div class="sos r" style="animation-delay:.15s">Real emergency? Call first. <a href="tel:911">Call 911</a></div>
+
+<section class="card r" style="animation-delay:.22s">
+ <div class="stats">
+  <div class="chip"><small>Rate / min</small><b id="rate">--</b></div>
+  <div class="chip"><small>Pushes</small><b id="count">0</b></div>
+  <div class="chip"><small>Time</small><b id="time">0:00</b></div>
+ </div>
+ <div class="gauge" aria-hidden="true">
+  <div class="zone">TARGET</div>
+  <div class="track"></div>
+  <div class="needle" id="needle"></div>
+  <span class="tick" style="left:0%">70</span><span class="tick" style="left:33.3%">100</span><span class="tick" style="left:66.6%">120</span><span class="tick" style="left:100%">150</span>
+ </div>
+ <div class="fb" id="fb" aria-live="polite">Tap the heart to start</div>
+ <button class="pad" id="pad" aria-label="Tap for each chest push">PUSH<small>tap, click or press space</small></button>
+ <div class="row">
+  <button class="btn" id="beat" aria-pressed="false">Beat guide: off</button>
+  <button class="btn" id="reset">Reset</button>
+ </div>
+ <p class="hint">Keep going for 2 minutes, the time a rescuer usually pushes before switching.</p>
+ <div class="result" id="result"><b id="pct">0%</b><div id="resMsg"></div></div>
+</section>
+
+<section class="card r" style="animation-delay:.3s">
+ <h2>Hands-Only CPR for a teen or adult</h2>
+ <ol class="steps">
+  <li><div><b>Call 911</b>Or point at someone and tell them to call and bring an AED (defibrillator) if one is nearby.</div></li>
+  <li><div><b>Push hard and fast</b>Two hands on the center of the chest, on the lower half of the breastbone. Push at least 2 inches (5 cm) deep, but not more than 2.4 inches (6 cm), 100 to 120 times a minute.</div></li>
+  <li><div><b>Let the chest come all the way up</b>Don't lean on it between pushes. Keep pauses as short as possible.</div></li>
+  <li><div><b>Keep going</b>Don't stop until help takes over or an AED is ready. Turn the AED on and follow its voice instructions.</div></li>
+ </ol>
+ <p class="small">Children and babies need different technique. This trains your rhythm only and doesn't replace a real class. The American Heart Association and Red Cross run short CPR courses, many of them free or low cost.</p>
+</section>
+
+<footer>Made by Wasima Raisha Hussain. Steps and numbers follow the <a href="https://cpr.heart.org/en/resources/what-is-cpr" target="_blank" rel="noopener">American Heart Association</a> guidelines for Hands-Only CPR.</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let taps=[],count=0,inRange=0,scored=0,startT=0,timer=null,finished=false,beatOn=false,ac=null,beatTimer=null,nextBeat=0;
+const MIN=100,MAX=120,LO=70,HI=150,SESSION=120;
+
+function pos(r){return Math.max(0,Math.min(100,(r-LO)/(HI-LO)*100))}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+
+function tap(){
+ const now=performance.now();
+ if(finished)reset();
+ if(!startT){startT=now;timer=setInterval(tick,250)}
+ taps.push(now);if(taps.length>9)taps.shift();
+ count++;$("count").textContent=count;
+ if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+ const pad=$("pad");pad.classList.add("down");setTimeout(()=>pad.classList.remove("down"),90);
+ if(taps.length>=4){
+  const span=(taps[taps.length-1]-taps[0])/(taps.length-1);
+  const r=60000/span;
+  $("rate").textContent=Math.round(r);
+  const n=$("needle");n.classList.add("live");n.style.left=pos(r)+"%";
+  scored++;
+  let msg,col;
+  if(r<MIN){msg="Push faster";col="var(--slow)"}
+  else if(r>MAX){msg="A little slower";col="var(--fast)"}
+  else{msg="Perfect. Keep it up";col="var(--ok)";inRange++}
+  n.style.background=col;$("fb").textContent=msg;$("fb").style.color=col;
+ }else{$("fb").textContent="Keep going…";$("fb").style.color="var(--ink)"}
+ if(count===1&&ac&&ac.state==="suspended")ac.resume();
+}
+function tick(){
+ const t=(performance.now()-startT)/1000;
+ $("time").textContent=fmt(Math.min(t,SESSION));
+ if(taps.length&&performance.now()-taps[taps.length-1]>2500&&!finished){$("fb").textContent="Don't stop! Pauses hurt";$("fb").style.color="var(--acc)";$("needle").classList.remove("live")}
+ if(t>=SESSION&&!finished)finish();
+}
+function finish(){
+ finished=true;clearInterval(timer);
+ const pct=scored?Math.round(100*inRange/scored):0;
+ $("pct").textContent=pct+"% on target";
+ $("resMsg").textContent=(pct>=80?"Excellent rhythm. ":pct>=50?"Getting there. ":"Keep practicing. ")+count+" pushes in 2 minutes (aim for 200 to 240). Tap the heart to go again.";
+ $("result").style.display="block";$("fb").textContent="2 minutes done";$("fb").style.color="var(--ink)";
+}
+function reset(){
+ clearInterval(timer);taps=[];count=0;inRange=0;scored=0;startT=0;finished=false;
+ $("count").textContent=0;$("rate").textContent="--";$("time").textContent="0:00";
+ $("needle").classList.remove("live");$("needle").style.left="50%";$("needle").style.background="var(--ink)";
+ $("fb").textContent="Tap the heart to start";$("fb").style.color="var(--ink)";$("result").style.display="none";
+}
+$("pad").addEventListener("pointerdown",e=>{e.preventDefault();tap()});
+document.addEventListener("keydown",e=>{if((e.code==="Space"||e.code==="Enter")&&!e.repeat&&document.activeElement.tagName!=="BUTTON"||(e.code==="Space"&&document.activeElement===$("pad")&&!e.repeat)){e.preventDefault();tap()}});
+$("pad").addEventListener("keydown",e=>{if(e.code==="Enter")e.preventDefault()});
+$("reset").onclick=reset;
+
+/* beat guide: 110 per minute */
+function click(t){
+ const o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.value=880;o.type="sine";
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+0.07);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+0.08);
+}
+function schedule(){while(nextBeat<ac.currentTime+0.2){click(nextBeat);nextBeat+=60/110}}
+$("beat").onclick=()=>{
+ beatOn=!beatOn;
+ $("beat").textContent="Beat guide: "+(beatOn?"on (110)":"off");$("beat").classList.toggle("on",beatOn);$("beat").setAttribute("aria-pressed",beatOn);
+ if(beatOn){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();nextBeat=ac.currentTime+0.1;beatTimer=setInterval(schedule,50)}catch(e){beatOn=false;$("beat").textContent="Sound not supported"}
+ }else{clearInterval(beatTimer)}
+};
+</script>
+</body>
+</html>
