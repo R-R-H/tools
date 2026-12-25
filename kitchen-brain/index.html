@@ -53,10 +53,9 @@ bhurji:["Anda bhurji + rice","l",10,{eggs:12,onion:1,tomato:2,spinach:1,rice:1,o
 bowl:["Batch chicken bowls","l",10,{chicken:1.5,cucumber:2,rice:1},["Warm batch chicken until steaming","Slice cucumber","Assemble"]]};
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const AV=["gluten","dairy","egg","fish","soy","sesame","nuts"];
-const fresh=()=>({budget:128,limit:20,people:[1,2,3,4,5,6].map(i=>"Person "+i).concat("Grandma").map(n=>({n,avoid:[],rice:"basmati"})),score:{},notes:[],have:{spices:1,oil:1},week:null,ok:false,tab:"Today"});
+const fresh=()=>({budget:128,limit:20,people:[1,2,3,4,5,6].map(i=>"Person "+i).concat("Person 7").map(n=>({n,avoid:[],rice:"basmati"})),score:{},notes:[],have:{spices:1,oil:1},week:null,ok:false,tab:"Today"});
 let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.kitchenBrain||"{}"))}catch(e){}
 S.custom=S.custom||{};
-if(!S.gran){S.gran=1;if(!S.people.some(p=>p.n==="Grandma")){S.people.push({n:"Grandma",avoid:[],rice:"basmati"});S.week=null;S.ok=false}}
 function reg(id,r){const q={};r.ingredients.forEach(g=>{let k=g.key;if(!ING[k]){ING[k]=[g.unit,g.pack,g.price,g.tags,0];NICE[k]=g.key}q[k]=g.qty});
  D[id]=[r.name,r.slot,r.hands,q,r.steps.map(x=>x.do+"|"+(x.min||"")),r.steps]}
 function clean(r){const n=(v,d)=>Number.isFinite(+v)&&+v>0?+v:d,t=v=>String(v||"").slice(0,200);
@@ -150,7 +149,7 @@ Chicken curry + rice|মুরগার সালন আর ভাত
 Lentil dal + rice|ডাইল ভাত
 Soft and golden|নরম আর সোনালি
 Water gone, grain soft|পানি হুকাইয়া ভাত নরম`;
-const BN0=`Grandma|নানি
+const BN0=`Remove|বাদ দাও\nAdd a person|মানুষ যোগ করো\nNot our family? Make your own|আমাদের পরিবার না? নিজেরটা বানাও\nPantry|ভাঁড়ার\nWhat's in the kitchen?|ঘরে কী কী আছে?\nWhat do you feel like?|কী খাইতে মন চায়?\nPick a meal|খাবার বাছো\nAnything|যেকোনো\nChicken|মুরগি\nFish|মাছ\nLentils|ডাল\nEggs|ডিম\nQuick|তাড়াতাড়ি\nNeed|লাগবে\nReady to make|রান্না করা যাবে\nNothing matches. Try Anything.|কিছু মিলল না। যেকোনো চাপো।\nCopy locked family info|লক করা ফ্যামিলি তথ্য কপি করো\nGrandma|নানি
 Person|সদস্য
 Copy my request|অনুরোধ কপি করো
 Copied. Send it to whoever looks after the app.|কপি হয়েছে। যে অ্যাপ দেখে তাকে পাঠাও।
@@ -401,17 +400,19 @@ async function unseal(code,text){const a=unb(text),d=await crypto.subtle.decrypt
 const codeInput=()=>el("input",null,{className:"t",type:"password",placeholder:bn("Family code"),autocomplete:"off"});
 function unlockBox(){const i=codeInput();return box(el("h2","Open family setup"),i,row(btn("Open family setup",async()=>{try{const d=await unseal(i.value,link);
  if(!Array.isArray(d.people)||d.people.length<1||d.people.length>12)throw 0;S.people=d.people;S.budget=+d.budget||S.budget;S.limit=+d.limit||S.limit;S.fix=String(d.fix||"");S.custom={};
- Object.entries(d.custom||{}).forEach(([id,r])=>{S.custom[id]=clean(r);reg(id,S.custom[id])});words();S.week=null;S.ok=false;S.tab="Today";link="";note="";history.replaceState(null,"",location.pathname);save()}catch(e){note="Wrong code or broken link."}render()},true)),el("div",note,{className:"warn"}))}
-function shareBox(){const i=codeInput(),out=el("div","");return box(el("h2","Family code"),el("div","Use at least 12 characters. A few words work well."),i,row(btn("Make family link",async()=>{if(i.value.trim().length<12){out.textContent=bn("Use at least 12 characters. A few words work well.");return}
- const u=location.origin+location.pathname+"#f="+await seal(i.value);try{await navigator.clipboard.writeText(u);out.textContent=bn("Link copied. Send it to your family, and tell them the code separately.")}catch(e){out.textContent=u;out.style.wordBreak="break-all"}},true)),out)}
+ Object.entries(d.custom||{}).forEach(([id,r])=>{S.custom[id]=clean(r);reg(id,S.custom[id])});words();S.week=null;S.ok=false;S.tab="Today";if(fam===link){S.fam=fam}link="";note="";S.tab="Pantry";history.replaceState(null,"",location.pathname);save()}catch(e){note="Wrong code or broken link."}render()},true),btn("Not our family? Make your own",()=>{if(fam===link)S.fam=fam;link="";note="";S.tab="Family";save();history.replaceState(null,"",location.pathname);render()})),el("div",note,{className:"warn"}))}
+function shareBox(){const i=codeInput(),out=el("div","");const lock=btn("Copy locked family info",async()=>{if(i.value.trim().length<12){out.textContent=bn("Use at least 12 characters. A few words work well.");return}const t=await seal(i.value);try{await navigator.clipboard.writeText(t);out.textContent="Copied. Paste it into your Claude chat."}catch(e){out.textContent=t;out.style.wordBreak="break-all"}});return box(el("h2","Family code"),el("div","Use at least 12 characters. A few words work well."),i,row(btn("Make family link",async()=>{if(i.value.trim().length<12){out.textContent=bn("Use at least 12 characters. A few words work well.");return}
+ const u=location.origin+location.pathname+"#f="+await seal(i.value);try{await navigator.clipboard.writeText(u);out.textContent=bn("Link copied. Send it to your family, and tell them the code separately.")}catch(e){out.textContent=u;out.style.wordBreak="break-all"}},true),lock),out)}
+let feel="Anything";const has=(id,re)=>re.test(D[id][0]+" "+Object.keys(D[id][3]).join(" "));
+const FEEL={"Anything":()=>true,"Chicken":id=>has(id,/chicken/i),"Fish":id=>has(id,/fish|salmon|tuna/i),"Lentils":id=>has(id,/lentil|\bdal\b/i),"Eggs":id=>has(id,/egg/i),"Quick":id=>D[id][2]<=15};
 // screens
 function el(tag,txt,attrs){const e=document.createElement(tag);if(txt!=null)e.textContent=bn(txt);Object.assign(e,attrs||{});return e}
 const btn=(t,f,on)=>el("button",t,{onclick:f,className:on?"on":""});
 const box=(...kids)=>{const d=el("div",null,{className:"card"});d.append(...kids);return d};
 const row=(...kids)=>{const d=el("div",null,{className:"row"});d.append(...kids);return d};
-function render(){const nav=document.getElementById("nav"),v=document.getElementById("view");nav.replaceChildren(...["Today","Week","Shop","Cook","Jobs","Family"].map(t=>btn({Today:"🏠",Week:"📅",Shop:"🛒",Cook:"🍳",Jobs:"🙌",Family:"👨‍👩‍👧"}[t]+(S.tab===t?" "+t:""),()=>{S.tab=t;save();render()},S.tab===t)),btn(listening?"🎙 On":"🎙",mic,listening));v.replaceChildren();nav.prepend(Object.assign(btn("",()=>{S.lang=S.lang==="bn"?"en":"bn";save();render()},true),{className:"on lang",textContent:S.lang==="bn"?"English":"বাংলা"}));
+function render(){const nav=document.getElementById("nav"),v=document.getElementById("view");nav.replaceChildren(...["Today","Pantry","Week","Shop","Cook","Jobs","Family"].map(t=>btn({Today:"🏠",Pantry:"🧺",Week:"📅",Shop:"🛒",Cook:"🍳",Jobs:"🙌",Family:"👨‍👩‍👧"}[t]+(S.tab===t?" "+t:""),()=>{S.tab=t;save();render()},S.tab===t)),btn(listening?"🎙 On":"🎙",mic,listening));v.replaceChildren();nav.prepend(Object.assign(btn("",()=>{S.lang=S.lang==="bn"?"en":"bn";save();render()},true),{className:"on lang",textContent:S.lang==="bn"?"English":"বাংলা"}));
  if(link)v.append(unlockBox());
- if(!S.week&&S.tab!=="Family"){v.append(box(el("p","First set each person's avoid list in Family. Then make the week."),row(btn("Family",()=>{S.tab="Family";render()}),btn("Plan my week",plan,true))));return}
+ if(!S.week&&!["Family","Pantry","Cook"].includes(S.tab)){v.append(box(el("p","First set each person's avoid list in Family. Then make the week."),row(btn("Family",()=>{S.tab="Family";render()}),btn("Plan my week",plan,true))));return}
  if(S.tab==="Today"){const id=S.week[new Date().getDay()].d,h=box(el("h2","Tonight we're making"),el("div",EMO[id]||"🍽️",{className:"hero"}),el("p",D[id][0],{className:"big"}),el("div","✋ "+D[id][2]+" min of your hands"));h.className="card hello";
   const go=btn("Let's cook! 👩‍🍳",()=>{cook=id;step=0;S.tab="Cook";render();read()});go.className="go";v.append(h,go,row(btn("🔀 Something else",()=>swap(new Date().getDay(),"d")),btn("🛒 Groceries",()=>{S.tab="Shop";render()})))}
  if(S.tab==="Week"){const c=cost(S.week);v.append(requestBox());const meter=el("div",null,{className:"meter"}),fill=el("i");fill.style.width=Math.min(100,c/S.budget*100)+"%";if(c>S.budget)fill.className="over";meter.append(fill);
@@ -422,7 +423,14 @@ function render(){const nav=document.getElementById("nav"),v=document.getElement
   const lines=[];Object.entries(t).filter(([,q])=>q>0).forEach(([k,q])=>{const n=packs(k,q),line=n+" × "+name(k)+" ("+ING[k][1]+" "+ING[k][0]+")";if(!S.have[k])lines.push(line);
    const c=el("input",null,{type:"checkbox",checked:!!S.have[k],onchange:()=>{S.have[k]=c.checked?1:0;S.ok=false;save();render()}}),l=el("label");l.append(c,bn(line)+" · $"+(n*ING[k][2]).toFixed(2));b.append(row(l))});
   b.append(btn(S.ok?"Approved ✓ (copy again)":"Approve and copy list",()=>{S.ok=true;save();render();const txt=lines.join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say("List copied"),()=>prompt("Copy your list",lines.join(", ")))},S.ok));v.append(b)}
- if(S.tab==="Cook"){if(!cook)cook=S.week[new Date().getDay()].d;const sel=el("select");Object.keys(D).forEach(id=>sel.append(el("option",D[id][0],{value:id,selected:id===cook})));sel.onchange=()=>{cook=sel.value;step=0;render()};
+ if(S.tab==="Pantry"){const all=[...new Set(Object.values(D).flatMap(d=>Object.keys(d[3])))].sort((a,b)=>name(a).localeCompare(name(b)));
+  v.append(box(el("h2","1. What's in the kitchen?"),row(...all.map(k=>btn(name(k),()=>{S.have[k]=S.have[k]?0:1;S.ok=false;save();render()},!!S.have[k])))));
+  v.append(box(el("h2","2. What do you feel like?"),row(...Object.keys(FEEL).map(x=>btn(x,()=>{feel=x;render()},feel===x)))));
+  const list=Object.keys(D).filter(id=>FEEL[feel](id)).map(id=>({id,need:Object.keys(D[id][3]).filter(k=>!S.have[k])})).sort((a,b)=>blockers(a.id)-blockers(b.id)||a.need.length-b.need.length);
+  v.append(el("h2","3. Pick a meal"));if(!list.length)v.append(el("div","Nothing matches. Try Anything."));
+  list.forEach(({id,need})=>{const h=el("div",null,{className:"dish"});h.append(el("span",EMO[id]||"🍽️"),el("div",D[id][0]+" · ✋ "+D[id][2]+" min"));const b=box(h,el("div",need.length?"Need: "+need.map(name).join(", "):"✅ Ready to make",{className:need.length?"":"big"}));
+   swaps(id).forEach(x=>b.append(el("div","⚠ "+x.txt,{className:"warn"})));b.append(row(btn("Cook",()=>{cook=id;step=0;S.tab="Cook";render();read()},!need.length)));v.append(b)})}
+ if(S.tab==="Cook"){if(!cook)cook=S.week?S.week[new Date().getDay()].d:"curry";const sel=el("select");Object.keys(D).forEach(id=>sel.append(el("option",D[id][0],{value:id,selected:id===cook})));sel.onchange=()=>{cook=sel.value;step=0;render()};
   const st=D[cook][4],[t,m]=st[step].split("|"),raw=(D[cook][5]||[])[step],mm=meta(t),x=raw?{h:{low:1,medium:2,high:3}[raw.heat]||0,done:raw.done,fix:raw.fix}:{h:mm[0],done:mm[1]},
    bar=row(...st.map((_,n)=>el("span","",{className:"seg"+(n<=step?" full":"")}))),
    b=box(sel,bar,el("small","Step "+(step+1)+" of "+st.length),el("div",icon(t),{className:"hero"}),el("p",t,{className:"big mid"}));
@@ -435,8 +443,11 @@ function render(){const nav=document.getElementById("nav"),v=document.getElement
  if(S.tab==="Family"){v.append(shareBox(),voiceBox(),fixBox());const num=(label,key)=>{const i=el("input",null,{type:"number",value:S[key],onchange:()=>{S[key]=+i.value||S[key];save();render()}}),l=el("label",label);l.append(i);return row(l)};
   v.append(box(num("Weekly budget $","budget"),num("Max hands-on minutes","limit")));
   S.people.forEach(p=>{const n=el("input",null,{value:p.n,onchange:()=>{p.n=n.value;save()}}),r=el("select");["basmati","konjac"].forEach(x=>r.append(el("option",x+" rice",{value:x,selected:p.rice===x})));r.onchange=()=>{p.rice=r.value;save()};
-   v.append(box(row(n,r),el("small","Avoids:"),row(...AV.map(a=>btn(a,()=>{p.avoid=p.avoid.includes(a)?p.avoid.filter(x=>x!==a):[...p.avoid,a];S.week=null;S.ok=false;save();render()},p.avoid.includes(a))))))});
+   const gone=btn("Remove",()=>{if(S.people.length>1){S.people=S.people.filter(x=>x!==p);S.week=null;S.ok=false;save();render()}});
+   v.append(box(row(n,r,gone),el("small","Avoids:"),row(...AV.map(a=>btn(a,()=>{p.avoid=p.avoid.includes(a)?p.avoid.filter(x=>x!==a):[...p.avoid,a];S.week=null;S.ok=false;save();render()},p.avoid.includes(a))))))});
+  v.append(btn("Add a person",()=>{if(S.people.length<12){S.people.push({n:"Person "+(S.people.length+1),avoid:[],rice:"basmati"});S.week=null;S.ok=false;save();render()}}));
   const h=box(el("h2","Feedback log"));S.notes.slice(0,15).forEach(x=>h.append(el("div",x.t+" · "+x.m)));v.append(h,btn("Plan my week",()=>{S.tab="Week";plan()},true))}}
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#f=")){link=location.hash.slice(3);render()}});
+let fam="";fetch("family.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(t&&!link&&S.fam!==t){fam=link=t;render()}}).catch(()=>{});
 render();
 </script></body></html>
