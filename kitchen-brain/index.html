@@ -53,9 +53,10 @@ bhurji:["Anda bhurji + rice","l",10,{eggs:12,onion:1,tomato:2,spinach:1,rice:1,o
 bowl:["Batch chicken bowls","l",10,{chicken:1.5,cucumber:2,rice:1},["Warm batch chicken until steaming","Slice cucumber","Assemble"]]};
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const AV=["gluten","dairy","egg","fish","soy","sesame","nuts"];
-const fresh=()=>({budget:128,limit:20,people:[1,2,3,4,5,6].map(i=>"Person "+i).map(n=>({n,avoid:[],rice:"basmati"})),score:{},notes:[],have:{spices:1,oil:1},week:null,ok:false,tab:"Today"});
+const fresh=()=>({budget:128,limit:20,people:[1,2,3,4,5,6].map(i=>"Person "+i).concat("Grandma").map(n=>({n,avoid:[],rice:"basmati"})),score:{},notes:[],have:{spices:1,oil:1},week:null,ok:false,tab:"Today"});
 let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.kitchenBrain||"{}"))}catch(e){}
 S.custom=S.custom||{};
+if(!S.gran){S.gran=1;if(!S.people.some(p=>p.n==="Grandma")){S.people.push({n:"Grandma",avoid:[],rice:"basmati"});S.week=null;S.ok=false}}
 function reg(id,r){const q={};r.ingredients.forEach(g=>{let k=g.key;if(!ING[k]){ING[k]=[g.unit,g.pack,g.price,g.tags,0];NICE[k]=g.key}q[k]=g.qty});
  D[id]=[r.name,r.slot,r.hands,q,r.steps.map(x=>x.do+"|"+(x.min||"")),r.steps]}
 function clean(r){const n=(v,d)=>Number.isFinite(+v)&&+v>0?+v:d,t=v=>String(v||"").slice(0,200);
@@ -84,11 +85,11 @@ const bad=(p,k)=>ING[k][3].some(t=>p.avoid.includes(t));
 function swaps(id){return S.people.map(p=>{const hit=Object.keys(D[id][3]).filter(k=>bad(p,k));if(!hit.length)return null;
  const side=hit.every(k=>k==="pita");return{p,hit,txt:p.n+(side?": rice instead of pita":": needs a different plate (has "+hit.map(name).join(", ")+")")}}).filter(Boolean)}
 const blockers=id=>swaps(id).filter(s=>s.hit.some(k=>k!=="pita")).length;
-function totals(w){const t={};const add=(k,q)=>t[k]=(t[k]||0)+q;
+function totals(w){const t={},N=S.people.length,f=N/6;const add=(k,q)=>t[k]=(t[k]||0)+q;
  w.forEach(day=>["l","d"].forEach(s=>{const id=day[s];if(!id)return;for(const[k,q]of Object.entries(D[id][3])){
-  if(k==="rice"){const kn=S.people.filter(p=>p.rice==="konjac").length;add("rice",q*(6-kn)/6);if(kn)add("konjac",kn*.5)}else add(k,q)}
-  if(swaps(id).some(x=>x.hit.includes("pita")))add("rice",.3)}));
- const noEgg=S.people.filter(p=>p.avoid.includes("egg")).length;add("eggs",(6-noEgg)*7);if(noEgg)add("oats",noEgg*.6);add("fruit",9);return t}
+  if(k==="rice"){const kn=S.people.filter(p=>p.rice==="konjac").length;add("rice",q*f*(N-kn)/N);if(kn)add("konjac",kn*.5)}else add(k,q*f)}
+  if(swaps(id).some(x=>x.hit.includes("pita")))add("rice",.3*f)}));
+ const noEgg=S.people.filter(p=>p.avoid.includes("egg")).length;add("eggs",(N-noEgg)*7);if(noEgg)add("oats",noEgg*.6);add("fruit",9*f);return t}
 const packs=(k,q)=>Math.ceil(q/ING[k][1]-1e-9);
 const cost=w=>Object.entries(totals(w)).reduce((a,[k,q])=>a+(S.have[k]?0:packs(k,q)*ING[k][2]),0);
 const score=(id,used)=>(S.score[id]||0)-blockers(id)*3-(used[id]||0)*4-(D[id][2]>S.limit?5:0)+Math.random();
@@ -149,7 +150,8 @@ Chicken curry + rice|মুরগার সালন আর ভাত
 Lentil dal + rice|ডাইল ভাত
 Soft and golden|নরম আর সোনালি
 Water gone, grain soft|পানি হুকাইয়া ভাত নরম`;
-const BN0=`Person|সদস্য
+const BN0=`Grandma|নানি
+Person|সদস্য
 Copy my request|অনুরোধ কপি করো
 Copied. Send it to whoever looks after the app.|কপি হয়েছে। যে অ্যাপ দেখে তাকে পাঠাও।
 Family code|ফ্যামিলি কোড
@@ -398,7 +400,7 @@ async function seal(code){const salt=crypto.getRandomValues(new Uint8Array(16)),
 async function unseal(code,text){const a=unb(text),d=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(16,28)},await key(code,a.slice(0,16)),a.slice(28));return JSON.parse(new TextDecoder().decode(d))}
 const codeInput=()=>el("input",null,{className:"t",type:"password",placeholder:bn("Family code"),autocomplete:"off"});
 function unlockBox(){const i=codeInput();return box(el("h2","Open family setup"),i,row(btn("Open family setup",async()=>{try{const d=await unseal(i.value,link);
- if(!Array.isArray(d.people)||d.people.length!==6)throw 0;S.people=d.people;S.budget=+d.budget||S.budget;S.limit=+d.limit||S.limit;S.fix=String(d.fix||"");S.custom={};
+ if(!Array.isArray(d.people)||d.people.length<1||d.people.length>12)throw 0;S.people=d.people;S.budget=+d.budget||S.budget;S.limit=+d.limit||S.limit;S.fix=String(d.fix||"");S.custom={};
  Object.entries(d.custom||{}).forEach(([id,r])=>{S.custom[id]=clean(r);reg(id,S.custom[id])});words();S.week=null;S.ok=false;S.tab="Today";link="";note="";history.replaceState(null,"",location.pathname);save()}catch(e){note="Wrong code or broken link."}render()},true)),el("div",note,{className:"warn"}))}
 function shareBox(){const i=codeInput(),out=el("div","");return box(el("h2","Family code"),el("div","Use at least 12 characters. A few words work well."),i,row(btn("Make family link",async()=>{if(i.value.trim().length<12){out.textContent=bn("Use at least 12 characters. A few words work well.");return}
  const u=location.origin+location.pathname+"#f="+await seal(i.value);try{await navigator.clipboard.writeText(u);out.textContent=bn("Link copied. Send it to your family, and tell them the code separately.")}catch(e){out.textContent=u;out.style.wordBreak="break-all"}},true)),out)}
@@ -429,7 +431,7 @@ function render(){const nav=document.getElementById("nav"),v=document.getElement
   if(m)b.append(row(btn("Start "+m+" min timer",()=>startTimer(+m)),el("b","",{id:"clock",className:"hero"})));
   const note=el("input",null,{className:"t",placeholder:bn("Feedback, e.g. less chili")});b.append(el("p","How was it?"),row(btn("👍",()=>rate(cook,2,"loved it")),btn("👎",()=>rate(cook,-3,"not liked"))),note,btn("Save note",()=>{if(note.value){rate(cook,0,note.value);note.value=""}}));
   v.append(b,el("small","Say: next, back, repeat, timer, love it, didn't like, what's tonight. Check meat and eggs are fully cooked."))}
- if(S.tab==="Jobs"){const J=["Shop or receive order","Wash and chop","Cook","Set table and serve","Dishes","Wipe counters and stove"];DAYS.forEach((d,i)=>{const b=box(el("h2",d));J.slice(i===0?0:2).forEach((j,n)=>b.append(el("div",j+": "+S.people[(n+i)%6].n)));v.append(b)})}
+ if(S.tab==="Jobs"){const J=["Shop or receive order","Wash and chop","Cook","Set table and serve","Dishes","Wipe counters and stove"];DAYS.forEach((d,i)=>{const b=box(el("h2",d));J.slice(i===0?0:2).forEach((j,n)=>b.append(el("div",j+": "+S.people[(n+i)%S.people.length].n)));v.append(b)})}
  if(S.tab==="Family"){v.append(shareBox(),voiceBox(),fixBox());const num=(label,key)=>{const i=el("input",null,{type:"number",value:S[key],onchange:()=>{S[key]=+i.value||S[key];save();render()}}),l=el("label",label);l.append(i);return row(l)};
   v.append(box(num("Weekly budget $","budget"),num("Max hands-on minutes","limit")));
   S.people.forEach(p=>{const n=el("input",null,{value:p.n,onchange:()=>{p.n=n.value;save()}}),r=el("select");["basmati","konjac"].forEach(x=>r.append(el("option",x+" rice",{value:x,selected:p.rice===x})));r.onchange=()=>{p.rice=r.value;save()};
