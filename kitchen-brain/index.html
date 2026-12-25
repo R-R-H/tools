@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kitchen Brain</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#1d2420;--card:#fff;--line:#d9d4c8;--a:#2f6b4f;--w:#a0461f}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--fg:#eceee9;--card:#1e2421;--line:#343c37;--a:#6fbf95;--w:#f0a070}}
+*{box-sizing:border-box}body{margin:0;font:18px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:760px;margin:auto;padding:12px 14px 40px}
+nav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:8px 0}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button{cursor:pointer}button.on{background:var(--a);color:var(--bg);border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.warn{color:var(--w)}small{opacity:.75}
+h2{font-size:20px;margin:14px 0 4px}input.t,textarea.t{width:100%;font:inherit}select{max-width:100%}.card select{width:100%}.row select{width:auto}label{display:inline-flex;gap:6px;align-items:center}
+.hero{font-size:64px;text-align:center;display:block}.mid{text-align:center}.lvl{width:44px;height:14px;border-radius:4px;background:var(--line)}.lvl.hot{background:#D85A30}
+.sw{flex:1;text-align:center}.sw i{display:block;height:36px;border-radius:6px}.dish{display:flex;gap:10px;align-items:center;margin:8px 0}.dish span{font-size:38px}
+.meter{height:12px;border-radius:6px;background:var(--line);margin:6px 0}.meter i{display:block;height:100%;border-radius:6px;background:var(--a)}.meter i.over{background:var(--w)}.seg{flex:1;height:8px;border-radius:4px;background:var(--line)}.seg.full{background:var(--a)}.big{font-size:26px;line-height:1.35}#say{min-height:1.4em}
+
+:root{--bg:#fff6ea;--a:#e4572e;--line:#f1d9bd}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1714;--card:#2a221d;--a:#ff8a5c;--line:#4a3a2e}}
+body{font-family:ui-rounded,"Nunito",system-ui,sans-serif}
+button{border-radius:999px;border-width:2px;font-weight:600;min-height:48px;transition:transform .1s}button:active{transform:scale(.93)}
+.card{border-width:2px;border-radius:24px;padding:16px}
+nav{justify-content:space-between}nav button{padding:8px 12px}
+.lang{width:100%}.hello{background:linear-gradient(135deg,#ffb703,#e4572e);color:#2b1200;text-align:center;border:0}
+.hello .hero{font-size:96px;animation:bob 2s ease-in-out infinite}
+.go{width:100%;font-size:24px;padding:16px;background:#2f9e6b;color:#fff;border-color:#2f9e6b}
+.pop{position:fixed;top:-40px;font-size:30px;animation:fall 2.2s ease-in forwards;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pop{display:none}}
+</style></head><body><main>
+<nav id="nav"></nav><div id="say" class="row"></div><div id="view"></div></main>
+<script>
+// name:[unit, pack size, est. pack price $, tags, staple]
+const ING={chicken:["lb",3,10,[]],ground:["lb",1,5.5,[]],fish:["lb",1,6,["fish"]],salmon:["can",1,2.5,["fish"]],nuggets:["bag",1,7,["fish","gluten"]],patties:["bag",1,8,["gluten"]],
+eggs:["egg",18,4.5,["egg"]],lentils:["lb",1,2.5,[]],rice:["lb",5,6,[]],konjac:["pack",2,6,[]],atta:["lb",5,5,["gluten"]],pita:["pack",1,3,["gluten"]],
+onion:["onion",6,3,[]],tomato:["tomato",6,3,[]],spinach:["bag",1,3,[]],cucumber:["cucumber",3,2.5,[]],avocado:["avocado",4,4,[]],veg:["bag",1,2.5,[]],lettuce:["head",1,2,[]],lemon:["lemon",6,3,[]],fruit:["lb",3,5,[]],oats:["lb",2,3,[]],
+broth:["carton",1,2,[]],basil:["bunch",1,2,[]],tahini:["jar",1,5,["sesame"],1],yogurt:["tub",1,4,[]],tamari:["bottle",1,4.5,["soy"],1],spices:["set",1,4,[],1],oil:["bottle",1,6,[],1]};
+const NICE={chicken:"halal chicken",ground:"halal ground chicken",patties:"halal chicken patties",nuggets:"halal fish nuggets",tamari:"gluten-free tamari",yogurt:"coconut yogurt",veg:"mixed veggies",rice:"basmati rice",konjac:"konjac rice"};
+// id:[name,slot,hands-on min,{ingredient:qty for 6},[steps as "text|timer min"]]
+const D={
+curry:["Chicken curry + rice","d",20,{chicken:2,onion:2,tomato:3,rice:1,spices:.1,oil:.1},["Chop onion and tomato","Brown onion with spices|8","Add chicken and tomato, cover|25","Start rice|18"]],
+thai:["Desi-Thai basil chicken + rice","d",20,{ground:2,basil:1,onion:1,tamari:.1,rice:1,oil:.05},["Chop onion, pick basil","Cook ground chicken until no pink remains|10","Add tamari and basil","Start rice|18"]],
+shawarma:["Shawarma bowls","d",20,{chicken:2,cucumber:2,tomato:2,pita:1,tahini:.15,lemon:1,spices:.1},["Season chicken","Air fry chicken in batches|20","Chop salad, stir tahini with lemon","Warm pita"]],
+gyro:["Gyro platter","d",20,{chicken:2,lettuce:1,cucumber:1,yogurt:.5,pita:1,lemon:1,spices:.1},["Season chicken","Air fry chicken in batches|20","Mix yogurt sauce","Shred lettuce"]],
+chipotle:["Chipotle-style bowls","d",20,{chicken:2,rice:1,avocado:3,tomato:3,lettuce:1,onion:1,lemon:2,spices:.1},["Start rice|18","Air fry seasoned chicken|20","Make salsa and guac","Set out a bowl bar"]],
+fishveg:["Masala fish + veggies","d",15,{fish:2,veg:2,spices:.05,oil:.05,lemon:1,rice:.5},["Rub fish with haldi and cumin","Air fry fish until it flakes|12","Steam veggies|8","Start rice|18"]],
+sushi:["Sushi-style bowls (canned salmon)","d",20,{salmon:4,rice:1,cucumber:2,avocado:3,tamari:.1},["Cook rice and cool a little|18","Slice cucumber and avocado","Assemble bowls"]],
+nugget:["Fish nuggets + veggies","d",5,{nuggets:1,veg:2},["Air fry nuggets|12","Steam veggies|8"]],
+patty:["Chicken patty plates","d",5,{patties:1,cucumber:1,lettuce:1},["Air fry patties until hot through|12","Plate with salad"]],
+soup:["Masala soup + anda bhurji","d",20,{broth:2,veg:2,onion:1,tomato:2,eggs:8,spices:.1},["Simmer broth and veggies|20","Chop onion and tomato","Scramble eggs with masala until set|6"]],
+dal:["Lentil dal + rice","l",10,{lentils:1,onion:1,tomato:2,spinach:1,rice:1,spices:.1,oil:.05},["Rinse lentils","Simmer lentils with spices|30","Stir in spinach and tarka","Start rice|18"]],
+bhurji:["Anda bhurji + rice","l",10,{eggs:12,onion:1,tomato:2,spinach:1,rice:1,oil:.05},["Chop onion and tomato","Scramble until set|6","Start rice|18"]],
+bowl:["Batch chicken bowls","l",10,{chicken:1.5,cucumber:2,rice:1},["Warm batch chicken until steaming","Slice cucumber","Assemble"]]};
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const AV=["gluten","dairy","egg","fish","soy","sesame","nuts"];
+const fresh=()=>({budget:128,limit:20,people:[1,2,3,4,5,6].map(i=>"Person "+i).map(n=>({n,avoid:[],rice:"basmati"})),score:{},notes:[],have:{spices:1,oil:1},week:null,ok:false,tab:"Today"});
+let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.kitchenBrain||"{}"))}catch(e){}
+S.custom=S.custom||{};
+function reg(id,r){const q={};r.ingredients.forEach(g=>{let k=g.key;if(!ING[k]){ING[k]=[g.unit,g.pack,g.price,g.tags,0];NICE[k]=g.key}q[k]=g.qty});
+ D[id]=[r.name,r.slot,r.hands,q,r.steps.map(x=>x.do+"|"+(x.min||"")),r.steps]}
+function clean(r){const n=(v,d)=>Number.isFinite(+v)&&+v>0?+v:d,t=v=>String(v||"").slice(0,200);
+ if(!r||!r.name||!Array.isArray(r.ingredients)||!r.ingredients.length||!Array.isArray(r.steps)||!r.steps.length)throw Error("incomplete");
+ return{name:t(r.name),slot:r.slot==="l"?"l":"d",hands:n(r.hands,20),
+ ingredients:r.ingredients.slice(0,25).map(g=>({key:t(g.key).toLowerCase(),qty:n(g.qty,1),unit:t(g.unit),pack:n(g.pack,1),price:n(g.price,3),tags:(Array.isArray(g.tags)?g.tags:[]).filter(a=>AV.includes(a))})),
+ steps:r.steps.slice(0,12).map(x=>({do:t(x.do).replace(/\|/g," "),heat:["low","medium","high"].includes(x.heat)?x.heat:"",min:Number.isFinite(+x.min)&&+x.min>0?+x.min:0,done:t(x.done),fix:t(x.fix)}))}}
+let draft=null,busy=false,msg="",want="";
+async function ask(){if(busy||!want.trim())return;if(!window.claude){const m="Please add this recipe to Kitchen Brain: "+want.trim();try{await navigator.clipboard.writeText(m);msg="Copied. Send it to whoever looks after the app."}catch(e){msg=m}render();return}busy=true;draft=null;msg="Writing the recipe...";render();
+ try{const sample=window.claude?await window.claude.use("sample"):null;if(!sample){msg="Recipe requests only work when this page is opened inside Claude.";return}
+ const keys=Object.entries(ING).map(([k,v])=>k+" ("+v[0]+", pack of "+v[1]+")").join("; ");
+ const r=await sample.json("Write a halal home recipe for 6 servings: "+want.slice(0,100)+". Reply with JSON only: {name, slot:'l' or 'd', hands: hands-on minutes, ingredients:[{key, qty, unit, pack: amount per store package in that unit, price: estimated US dollars per package, tags: any of "+AV.join(",")+"}], steps:[{do: max 15 words, heat:'low'|'medium'|'high'|'', min: minutes or 0, done: how it looks, feels or smells when done, fix: likely mistake and fix}]}. Reuse these ingredient keys and units when they fit: "+keys+". Use exact amounts. "+(S.lang==="bn"?"Write name, do, done and fix in friendly everyday Sylheti written in Bengali script. Keep ingredient keys, units, heat and tags in English. ":"")+" No pork or alcohol. Give safe internal temperature for meat (all poultry including ground 165F, other ground meat 160F) and fish (145F) in the done field.",{cache:false});
+ draft=clean(r);msg=""}catch(e){msg="Could not get a recipe. Try again."}finally{busy=false;render()}}
+function addDraft(){const id="c"+Date.now();S.custom[id]=draft;reg(id,draft);draft=null;want="";msg="Added. It can show up in the next new week, or pick it in Cook.";save();render()}
+function requestBox(){const i=el("input",null,{className:"t",placeholder:bn("Recipe name, e.g. beef tehari"),value:want,oninput:()=>want=i.value});
+ const b=box(el("h2","Request a recipe"),i,row(btn(!window.claude?"Copy my request":busy?"Working...":"Get recipe",ask,true)),el("div",msg));
+ if(draft){b.append(el("h2",draft.name),el("div","AI-written and unchecked. Read it before adding.",{className:"warn"}));
+  draft.ingredients.forEach(g=>b.append(el("div","• "+g.qty+" "+g.unit+" "+g.key+(g.tags.length?" ["+g.tags.join(", ")+"]":""))));
+  draft.steps.forEach((x,n)=>b.append(el("div",(n+1)+". "+x.do+(x.done?" (done: "+x.done+")":""))));
+  b.append(row(btn("Add to my recipes",addDraft,true),btn("Discard",()=>{draft=null;render()})))}return b}
+Object.entries(S.custom).forEach(([id,r])=>reg(id,r));
+const save=()=>{try{localStorage.kitchenBrain=JSON.stringify(S)}catch(e){}};
+const name=k=>NICE[k]||k;
+const bad=(p,k)=>ING[k][3].some(t=>p.avoid.includes(t));
+// what each person needs changed for a dish
+function swaps(id){return S.people.map(p=>{const hit=Object.keys(D[id][3]).filter(k=>bad(p,k));if(!hit.length)return null;
+ const side=hit.every(k=>k==="pita");return{p,hit,txt:p.n+(side?": rice instead of pita":": needs a different plate (has "+hit.map(name).join(", ")+")")}}).filter(Boolean)}
+const blockers=id=>swaps(id).filter(s=>s.hit.some(k=>k!=="pita")).length;
+function totals(w){const t={};const add=(k,q)=>t[k]=(t[k]||0)+q;
+ w.forEach(day=>["l","d"].forEach(s=>{const id=day[s];if(!id)return;for(const[k,q]of Object.entries(D[id][3])){
+  if(k==="rice"){const kn=S.people.filter(p=>p.rice==="konjac").length;add("rice",q*(6-kn)/6);if(kn)add("konjac",kn*.5)}else add(k,q)}
+  if(swaps(id).some(x=>x.hit.includes("pita")))add("rice",.3)}));
+ const noEgg=S.people.filter(p=>p.avoid.includes("egg")).length;add("eggs",(6-noEgg)*7);if(noEgg)add("oats",noEgg*.6);add("fruit",9);return t}
+const packs=(k,q)=>Math.ceil(q/ING[k][1]-1e-9);
+const cost=w=>Object.entries(totals(w)).reduce((a,[k,q])=>a+(S.have[k]?0:packs(k,q)*ING[k][2]),0);
+const score=(id,used)=>(S.score[id]||0)-blockers(id)*3-(used[id]||0)*4-(D[id][2]>S.limit?5:0)+Math.random();
+function pick(slot,used){return Object.keys(D).filter(i=>D[i][1]===slot).sort((a,b)=>score(b,used)-score(a,used))[0]}
+function plan(){const used={},w=DAYS.map(()=>{const d=pick("d",used);used[d]=(used[d]||0)+1;const l=pick("l",used);used[l]=(used[l]||0)+1;return{d,l}});
+ // swap in cheaper dishes until within budget
+ for(let n=0;n<60&&cost(w)>S.budget;n++){let best=null,c=cost(w);w.forEach((day,i)=>["d","l"].forEach(s=>Object.keys(D).filter(id=>D[id][1]===s&&id!==day[s]).forEach(id=>{
+  const reps=w.filter(x=>x[s]===id).length;if(reps>=(s==="d"?2:4)||blockers(id)>blockers(day[s]))return;const old=day[s];day[s]=id;const nc=cost(w);day[s]=old;
+  const v=(c-nc)+(S.score[id]||0)-reps*2;if(nc<c&&(!best||v>best.v))best={i,s,id,v}})));if(!best)break;w[best.i][best.s]=best.id}
+ S.week=w;S.ok=false;save();render()}
+function swap(i,s){const opts=Object.keys(D).filter(id=>D[id][1]===s),cur=S.week[i][s];const used={};S.week.forEach(x=>used[x[s]]=(used[x[s]]||0)+1);used[cur]=9;
+ S.week[i][s]=opts.sort((a,b)=>score(b,used)-score(a,used))[0];S.ok=false;save();render()}
+function party(){try{for(let i=0;i<24;i++){const p=el("div",["🎉","✨","🍅","🌶️","🥑","⭐"][i%6],{className:"pop"});p.style.left=Math.random()*95+"vw";p.style.animationDelay=Math.random()*.6+"s";document.body.append(p);setTimeout(()=>p.remove(),3200)}}catch(e){}}
+function rate(id,v,why){if(v>0)party();S.score[id]=Math.max(-9,Math.min(9,(S.score[id]||0)+v));S.notes.unshift({t:new Date().toLocaleDateString(),m:D[id][0]+": "+why});S.notes=S.notes.slice(0,100);save();say("Saved: "+why)}
+// voice (browser built-ins, no paid API)
+const EMO={curry:"🍛",thai:"🌿",shawarma:"🌯",gyro:"🥙",chipotle:"🥑",fishveg:"🐟",sushi:"🍣",nugget:"🐠",patty:"🍗",soup:"🍲",dal:"🥣",bhurji:"🍳",bowl:"🥗"};
+const icon=t=>/rice/i.test(t)?"🍚":/chop|slice|shred|pick/i.test(t)?"🔪":/air fry/i.test(t)?"♨️":/simmer|brown|cook|scramble|steam|add/i.test(t)?"🍳":/mix|rub|season|stir|rinse|salsa/i.test(t)?"🥄":"🍽️";
+// [heat 1-3, done sign] for built-in steps
+function meta(t){if(/brown onion/i.test(t))return[2,"Soft and golden"];if(/chicken|patties/i.test(t)&&/air fry|add|cook/i.test(t))return[2,"Thickest part reads 165°F / 74°C"];
+ if(/fish until/i.test(t))return[2,"145°F / 63°C, flakes easily"];if(/nuggets/i.test(t))return[2,"Hot through, check the package"];if(/scramble/i.test(t))return[2,"No runny egg"];
+ if(/start rice|cook rice/i.test(t))return[1,"Water gone, grain soft"];if(/simmer lentils/i.test(t))return[1,"Lentils mash easily"];if(/simmer/i.test(t))return[1,"Veggies pierce easily"];if(/steam/i.test(t))return[2,"Tender, still bright"];return[0,""]}
+function gauge(n){const g=row(el("b","Heat "));for(let i=1;i<=3;i++)g.append(el("span","",{className:"lvl"+(i<=n?" hot":"")}));g.append(el("b",["","Low","Medium","High"][n]));return g}
+function strip(){const g=row();[["#F1E9DA","Raw"],["#E8CF9A","Soft"],["#C98E3C","✅ Golden"],["#5C3416","Burnt"]].forEach(([c,n])=>{const d=el("div",null,{className:"sw"}),p=el("i");p.style.background=c;d.append(p,el("small",n));g.append(d)});return g}
+const SY=`Tonight we're making|আইজ রাইত আমরা বানাইমু
+Let's cook! 👩‍🍳|আও রান্ধি! 👩‍🍳
+Something else|আরকটা কুন্তা
+min of your hands|মিনিট আতর কাম
+First set each person's avoid list in Family. Then make the week.|পয়লা 'পরিবার'-অ গিয়া কে কিতা খাইতা নায় ঠিক করো। বাদে হপ্তা বানাও।
+Plan my week|আমার হপ্তা হাজাও
+Request a recipe|নয়া রেসিপি চাও
+Get recipe|রেসিপি আনো
+Add to my recipes|আমার রেসিপিত রাখো
+Discard|ফালাই দেও
+New week|নয়া হপ্তা
+Swap|বদলাও
+Too much work|বউত কাম
+Tick what you already have. Check halal and allergen labels at purchase and delivery.|ঘরো যেতা আছে টিক দেও। কিনার সময় হালাল আর অ্যালার্জির লেবেল দেখিও।
+Approve and copy list|ঠিক আছে, লিস্ট কপি করো
+Done when:|অইযিবো যেবলা:
+Back|আগরটা
+Read|পড়িয়া হুনাও
+Next|বাদরটা
+Done!|শেষ!
+Dinner is ready. Great job!|খানি রেডি! বউত বালা করছো!
+How was it?|কিলান অইছে?
+loved it|বউত বালা লাগছে
+not liked|বালা লাগছে না
+Heat|আগুইন
+Hi! Let's cook something tasty.|আসসালামু আলাইকুম! আও মজার কুন্তা রান্ধি।
+Chop onion and tomato|পিয়াইজ আর টমেটো কাটিলাও
+Brown onion with spices|মশলা দিয়া পিয়াইজ ভাজো
+Add chicken and tomato, cover|মুরগা আর টমেটো দিয়া ঢাকিয়া রাখো
+Start rice|ভাত বওয়াও
+Simmer lentils with spices|মশলা দিয়া ডাইল সিদ্ধ করো
+Rinse lentils|ডাইল ধইলাও
+Stir in spinach and tarka|পালং হাগ আর বাগার দেও
+Chicken curry + rice|মুরগার সালন আর ভাত
+Lentil dal + rice|ডাইল ভাত
+Soft and golden|নরম আর সোনালি
+Water gone, grain soft|পানি হুকাইয়া ভাত নরম`;
+const BN0=`Person|সদস্য
+Copy my request|অনুরোধ কপি করো
+Copied. Send it to whoever looks after the app.|কপি হয়েছে। যে অ্যাপ দেখে তাকে পাঠাও।
+Family code|ফ্যামিলি কোড
+Make family link|ফ্যামিলি লিংক বানাও
+Open family setup|ফ্যামিলি সেটআপ খোলো
+Use at least 12 characters. A few words work well.|কমপক্ষে ১২ অক্ষর দাও। কয়েকটা শব্দ দিলে ভালো।
+Link copied. Send it to your family, and tell them the code separately.|লিংক কপি হয়েছে। পরিবারকে পাঠাও, কোডটা আলাদা করে বলো।
+Wrong code or broken link.|কোড ভুল বা লিংক নষ্ট।
+Fix the words|শব্দ ঠিক করো
+One per line|প্রতি লাইনে একটা
+English|ইংরেজি
+Save|সেভ করো
+min|মিনিট
+basmati rice|বাসমতি চাল
+basmati|বাসমতি
+rice|চাল
+chicken|মুরগি
+egg|ডিম
+halal chicken|হালাল মুরগি
+halal ground chicken|হালাল মুরগির কিমা
+halal chicken patties|হালাল চিকেন প্যাটি
+halal fish nuggets|হালাল ফিশ নাগেট
+gluten-free tamari|গ্লুটেন ছাড়া তামারি
+coconut yogurt|নারকেলের দই
+mixed veggies|মিক্স সবজি
+salmon|স্যামন
+lentils|ডাল
+atta|আটা
+pita|পিটা
+onion|পেঁয়াজ
+tomato|টমেটো
+spinach|পালং শাক
+cucumber|শসা
+avocado|অ্যাভোকাডো
+lettuce|লেটুস
+lemon|লেবু
+fruit|ফল
+oats|ওটস
+broth|স্টক
+basil|বেসিল
+tahini|তাহিনি
+spices|মশলা
+oil|তেল
+eggs|ডিম
+lb|পাউন্ড
+can|টিন
+bag|ব্যাগ
+pack|প্যাকেট
+head|টা
+bunch|আঁটি
+jar|বয়াম
+tub|ডিব্বা
+bottle|বোতল
+carton|কার্টন
+set|সেট
+rice instead of pita|পিটার বদলে ভাত
+needs a different plate|আলাদা প্লেট লাগবে
+has|আছে
+This browser has no voice input. Use the buttons.|এই ব্রাউজারে ভয়েস চলে না। বোতাম চাপো।
+Microphone is blocked here|এখানে মাইক্রোফোন বন্ধ
+Tonight is|আজ রাতে
+I heard:|আমি শুনলাম:
+Copy your list|লিস্ট কপি করো
+buttery|মাখনের মতো
+airy|হালকা
+glassy|পরিষ্কার
+rounded|ভরাট
+On|চালু
+done:|হলে:
+Tonight we're making|আজ রাতে আমরা বানাবো
+Let's cook! 👩‍🍳|চলো রান্না করি! 👩‍🍳
+Something else|অন্য কিছু
+Groceries|বাজার
+min of your hands|মিনিট হাতের কাজ
+First set each person's avoid list in Family. Then make the week.|আগে 'পরিবার' ট্যাবে কে কী খাবে না সেটা ঠিক করো। তারপর সপ্তাহ বানাও।
+Plan my week|আমার সপ্তাহ সাজাও
+Request a recipe|নতুন রেসিপি চাও
+Recipe name, e.g. beef tehari|রেসিপির নাম, যেমন গরুর তেহারি
+Get recipe|রেসিপি আনো
+Working...|হচ্ছে...
+Writing the recipe...|রেসিপি লিখছি...
+Could not get a recipe. Try again.|রেসিপি আনা গেল না। আবার চেষ্টা করো।
+Recipe requests only work when this page is opened inside Claude.|রেসিপি চাইতে হলে পেজটা Claude-এর ভেতরে খুলতে হবে।
+Added. It can show up in the next new week, or pick it in Cook.|যোগ হয়েছে! পরের সপ্তাহে আসতে পারে, বা 'রান্না' ট্যাবে বেছে নাও।
+AI-written and unchecked. Read it before adding.|এটা AI লিখেছে, যাচাই করা হয়নি। যোগ করার আগে পড়ে নাও।
+Add to my recipes|আমার রেসিপিতে যোগ করো
+Discard|বাদ দাও
+Est. groceries|আনুমানিক বাজার
+Est. total|আনুমানিক মোট
+Over budget. Mark items you already have, or raise the budget.|বাজেট ছাড়িয়ে গেছে। ঘরে যা আছে টিক দাও, বা বাজেট বাড়াও।
+Within budget (estimated prices)|বাজেটের ভেতরে আছে (আনুমানিক দাম)
+New week|নতুন সপ্তাহ
+Lunch:|দুপুর:
+Dinner:|রাত:
+Swap|বদলাও
+Too much work|অনেক খাটুনি
+Tick what you already have. Check halal and allergen labels at purchase and delivery.|ঘরে যা আছে টিক দাও। কেনার সময় হালাল আর অ্যালার্জি লেবেল দেখে নিও।
+Approved ✓ (copy again)|ঠিক আছে ✓ (আবার কপি)
+Approve and copy list|ঠিক আছে, লিস্ট কপি করো
+List copied|লিস্ট কপি হয়েছে
+Done when:|হয়ে যাবে যখন:
+Back|আগেরটা
+Read|পড়ে শোনাও
+Next|পরেরটা
+Done!|শেষ!
+Dinner is ready. Great job!|খাবার তৈরি! দারুণ করেছো!
+Start|চালু করো
+min timer|মিনিটের টাইমার
+Timer done|সময় শেষ!
+Timer started|টাইমার চালু হলো
+How was it?|কেমন হলো?
+Feedback, e.g. less chili|মতামত, যেমন ঝাল কম
+Save note|লিখে রাখো
+Saved:|মনে রাখলাম:
+loved it|খুব ভালো লেগেছে
+not liked|ভালো লাগেনি
+too much work|অনেক খাটুনি
+Say: next, back, repeat, timer, love it, didn't like, what's tonight. Check meat and eggs are fully cooked.|বলো: পরেরটা, আগেরটা, আবার, টাইমার। মাংস আর ডিম ভালোভাবে সিদ্ধ হয়েছে কিনা দেখে নিও।
+Step|ধাপ
+of|/
+Heat|আঁচ
+Low|কম
+Medium|মাঝারি
+High|বেশি
+Raw|কাঁচা
+Soft|নরম
+Golden|সোনালি
+Burnt|পোড়া
+Reading voice|পড়ার কণ্ঠ
+Hi! Let's cook something tasty.|আসসালামু আলাইকুম! চলো মজার কিছু রান্না করি।
+off|বন্ধ
+Weekly budget $|সাপ্তাহিক বাজেট $
+Max hands-on minutes|সর্বোচ্চ হাতের কাজ (মিনিট)
+Avoids:|খাবে না:
+Feedback log|মতামতের খাতা
+gluten|গ্লুটেন
+dairy|দুধজাত
+egg|ডিম
+fish|মাছ
+soy|সয়া
+sesame|তিল
+nuts|বাদাম
+basmati rice|বাসমতি চাল
+konjac rice|কনজ্যাক রাইস
+Shop or receive order|বাজার করা বা অর্ডার নেওয়া
+Wash and chop|ধোয়া আর কাটা
+Set table and serve|টেবিল সাজানো আর পরিবেশন
+Dishes|বাসন মাজা
+Wipe counters and stove|চুলা আর কাউন্টার মোছা
+Cook|রান্না
+Today|আজ
+Week|সপ্তাহ
+Shop|বাজার
+Jobs|কাজ
+Family|পরিবার
+Sun|রবি
+Mon|সোম
+Tue|মঙ্গল
+Wed|বুধ
+Thu|বৃহস্পতি
+Fri|শুক্র
+Sat|শনি
+Chicken curry + rice|মুরগির ঝোল আর ভাত
+Desi-Thai basil chicken + rice|দেশি-থাই বেসিল চিকেন আর ভাত
+Shawarma bowls|শাওয়ারমা বোল
+Gyro platter|জাইরো প্লেট
+Chipotle-style bowls|চিপোটলে বোল
+Masala fish + veggies|মশলা মাছ আর সবজি
+Sushi-style bowls (canned salmon)|সুশি বোল (টিনের স্যামন)
+Fish nuggets + veggies|ফিশ নাগেট আর সবজি
+Chicken patty plates|চিকেন প্যাটি প্লেট
+Masala soup + anda bhurji|মশলা স্যুপ আর ডিম ভুর্জি
+Lentil dal + rice|ডাল ভাত
+Anda bhurji + rice|ডিম ভুর্জি আর ভাত
+Batch chicken bowls|রান্না করা চিকেন বোল
+Chop onion and tomato|পেঁয়াজ আর টমেটো কুচি করো
+Brown onion with spices|মশলা দিয়ে পেঁয়াজ ভাজো
+Add chicken and tomato, cover|মুরগি আর টমেটো দিয়ে ঢেকে দাও
+Start rice|ভাত বসাও
+Chop onion, pick basil|পেঁয়াজ কাটো, বেসিল পাতা বাছো
+Cook ground chicken until no pink remains|কিমা মুরগি ভাজো যতক্ষণ গোলাপি ভাব না যায়
+Add tamari and basil|তামারি আর বেসিল দাও
+Season chicken|মুরগিতে মশলা মাখাও
+Air fry chicken in batches|অল্প অল্প করে মুরগি এয়ার ফ্রাই করো
+Chop salad, stir tahini with lemon|সালাদ কাটো, তাহিনিতে লেবু মেশাও
+Warm pita|পিটা গরম করো
+Mix yogurt sauce|দইয়ের সস বানাও
+Shred lettuce|লেটুস কুচি করো
+Air fry seasoned chicken|মশলা মাখা মুরগি এয়ার ফ্রাই করো
+Make salsa and guac|সালসা আর গুয়াকামোলে বানাও
+Set out a bowl bar|সব উপকরণ বাটিতে সাজিয়ে দাও
+Rub fish with haldi and cumin|মাছে হলুদ আর জিরা মাখাও
+Air fry fish until it flakes|মাছ এয়ার ফ্রাই করো যতক্ষণ সহজে ভেঙে যায়
+Steam veggies|সবজি ভাপে দাও
+Cook rice and cool a little|ভাত রেঁধে একটু ঠান্ডা করো
+Slice cucumber and avocado|শসা আর অ্যাভোকাডো কাটো
+Assemble bowls|বাটি সাজাও
+Air fry nuggets|নাগেট এয়ার ফ্রাই করো
+Air fry patties until hot through|প্যাটি ভেতর পর্যন্ত গরম হওয়া পর্যন্ত এয়ার ফ্রাই করো
+Plate with salad|সালাদ দিয়ে পরিবেশন করো
+Simmer broth and veggies|ঝোল আর সবজি অল্প আঁচে ফোটাও
+Scramble eggs with masala until set|মশলা দিয়ে ডিম ভুর্জি করো যতক্ষণ জমে না যায়
+Rinse lentils|ডাল ধুয়ে নাও
+Simmer lentils with spices|মশলা দিয়ে ডাল সিদ্ধ করো
+Stir in spinach and tarka|পালং শাক আর বাগার দাও
+Scramble until set|জমে যাওয়া পর্যন্ত নাড়ো
+Warm batch chicken until steaming|রান্না করা মুরগি ধোঁয়া ওঠা পর্যন্ত গরম করো
+Slice cucumber|শসা কাটো
+Assemble|সাজাও
+Soft and golden|নরম আর সোনালি
+Thickest part reads|সবচেয়ে মোটা অংশে তাপমাত্রা
+flakes easily|সহজে ভেঙে যায়
+Hot through, check the package|ভেতর পর্যন্ত গরম, প্যাকেট দেখে নাও
+No runny egg|ডিম কাঁচা থাকবে না
+Water gone, grain soft|পানি শুকিয়ে ভাত নরম
+Lentils mash easily|ডাল সহজে গলে যায়
+Veggies pierce easily|সবজিতে সহজে কাঁটা ঢোকে
+Tender, still bright|নরম, রং টাটকা`;
+let BN;function words(){const m=new Map();[BN0,SY,S.fix||""].forEach(t=>t.split("\n").forEach(l=>{const[e,b]=l.split("|");if(e&&b)m.set(e.trim(),b.trim())}));BN=[...m].sort((a,b)=>b[0].length-a[0].length).map(([e,b])=>[new RegExp((/^\w/.test(e)?"\\b":"")+e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+(/\w$/.test(e)?"\\b":""),"g"),b]);}words();
+S.lang=S.top?S.lang:"en";S.top=1;const bn=m=>S.lang==="bn"?BN.reduce((a,[r,b])=>a.replace(r,()=>b),String(m)):m;
+let cook=null,step=0,timer=null,rec=null,listening=false;
+async function say(m){m=bn(m);document.getElementById("say").textContent=m;const v=S.voice||"buttery";if(v==="off")return;
+ try{const t=window.claude?await window.claude.use("tts"):null;if(t)return await t.speak(m.slice(0,500),{voice:v,language:S.lang==="bn"?"bn":"en"})}catch(e){return}
+ try{speechSynthesis.cancel();speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(m),{lang:S.lang==="bn"?"bn-BD":"en-US"}))}catch(e){}}
+function fixBox(){const t=el("textarea",null,{className:"t",rows:4,value:S.fix||"",placeholder:"Next|বাদরটা"});return box(el("b","Fix the words"),el("div","One per line: English|বাংলা"),t,btn("Save",()=>{S.fix=t.value;words();save();render()},true))}
+function voiceBox(){return box(row(),el("h2","Reading voice"),row(...(window.claude?["buttery","airy","glassy","rounded","off"]:["on","off"]).map(v=>btn(v,()=>{S.voice=v;save();render();say("Hi! Let's cook something tasty.")},(window.claude?(S.voice||"buttery")===v:(v==="off")===(S.voice==="off"))))))}
+function startTimer(min){clearInterval(timer);const end=Date.now()+min*6e4;timer=setInterval(()=>{const left=Math.round((end-Date.now())/1e3),el=document.getElementById("clock");if(el)el.textContent=left>0?Math.floor(left/60)+":"+String(left%60).padStart(2,"0"):"Done";if(left<=0){clearInterval(timer);say("Timer done")}},500)}
+function read(){const [t]=D[cook][4][step].split("|");say(t)}
+function move(n){if(!cook)return;step=Math.max(0,Math.min(D[cook][4].length-1,step+n));render();read()}
+function command(c){c=c.toLowerCase().replace(/(পরের|বাদর)(টা)?/,"next").replace(/(আগের|আগর)(টা)?/,"back").replace(/আবার/,"repeat").replace(/টাইমার/,"timer");
+ if(c.includes("next"))move(1);else if(c.includes("back"))move(-1);else if(c.includes("repeat")&&cook)read();
+ else if(c.includes("timer")&&cook){const m=+D[cook][4][step].split("|")[1]||+(c.match(/\d+/)||[0])[0];if(m){startTimer(m);say("Timer started")}}
+ else if(c.includes("didn't like")&&cook)rate(cook,-3,"not liked");else if(c.includes("love")&&cook)rate(cook,2,"loved it");
+ else if(c.includes("tonight")&&S.week)say("Tonight is "+D[S.week[new Date().getDay()].d][0]);else say("I heard: "+c)}
+function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return say("This browser has no voice input. Use the buttons.");
+ if(listening){listening=false;rec.stop();return render()}
+ rec=new R();rec.continuous=true;rec.lang=S.lang==="bn"?"bn-BD":"en-US";rec.onresult=e=>command(e.results[e.results.length-1][0].transcript);
+ rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){listening=false;say("Microphone is blocked here");render()}};
+ rec.onend=()=>{if(listening)try{rec.start()}catch(e){}};try{rec.start();listening=true}catch(e){}render()}
+// family link: setup is encrypted with the family code and travels only inside the link
+let link=location.hash.startsWith("#f=")?location.hash.slice(3):"",note="";
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),unb=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function key(code,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code.trim()),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function seal(code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),data=new TextEncoder().encode(JSON.stringify({people:S.people,budget:S.budget,limit:S.limit,custom:S.custom,fix:S.fix||""}));
+ const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(code,salt),data)),all=new Uint8Array(28+c.length);all.set(salt);all.set(iv,16);all.set(c,28);return b64(all)}
+async function unseal(code,text){const a=unb(text),d=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(16,28)},await key(code,a.slice(0,16)),a.slice(28));return JSON.parse(new TextDecoder().decode(d))}
+const codeInput=()=>el("input",null,{className:"t",type:"password",placeholder:bn("Family code"),autocomplete:"off"});
+function unlockBox(){const i=codeInput();return box(el("h2","Open family setup"),i,row(btn("Open family setup",async()=>{try{const d=await unseal(i.value,link);
+ if(!Array.isArray(d.people)||d.people.length!==6)throw 0;S.people=d.people;S.budget=+d.budget||S.budget;S.limit=+d.limit||S.limit;S.fix=String(d.fix||"");S.custom={};
+ Object.entries(d.custom||{}).forEach(([id,r])=>{S.custom[id]=clean(r);reg(id,S.custom[id])});words();S.week=null;S.ok=false;S.tab="Today";link="";note="";history.replaceState(null,"",location.pathname);save()}catch(e){note="Wrong code or broken link."}render()},true)),el("div",note,{className:"warn"}))}
+function shareBox(){const i=codeInput(),out=el("div","");return box(el("h2","Family code"),el("div","Use at least 12 characters. A few words work well."),i,row(btn("Make family link",async()=>{if(i.value.trim().length<12){out.textContent=bn("Use at least 12 characters. A few words work well.");return}
+ const u=location.origin+location.pathname+"#f="+await seal(i.value);try{await navigator.clipboard.writeText(u);out.textContent=bn("Link copied. Send it to your family, and tell them the code separately.")}catch(e){out.textContent=u;out.style.wordBreak="break-all"}},true)),out)}
+// screens
+function el(tag,txt,attrs){const e=document.createElement(tag);if(txt!=null)e.textContent=bn(txt);Object.assign(e,attrs||{});return e}
+const btn=(t,f,on)=>el("button",t,{onclick:f,className:on?"on":""});
+const box=(...kids)=>{const d=el("div",null,{className:"card"});d.append(...kids);return d};
+const row=(...kids)=>{const d=el("div",null,{className:"row"});d.append(...kids);return d};
+function render(){const nav=document.getElementById("nav"),v=document.getElementById("view");nav.replaceChildren(...["Today","Week","Shop","Cook","Jobs","Family"].map(t=>btn({Today:"🏠",Week:"📅",Shop:"🛒",Cook:"🍳",Jobs:"🙌",Family:"👨‍👩‍👧"}[t]+(S.tab===t?" "+t:""),()=>{S.tab=t;save();render()},S.tab===t)),btn(listening?"🎙 On":"🎙",mic,listening));v.replaceChildren();nav.prepend(Object.assign(btn("",()=>{S.lang=S.lang==="bn"?"en":"bn";save();render()},true),{className:"on lang",textContent:S.lang==="bn"?"English":"বাংলা"}));
+ if(link)v.append(unlockBox());
+ if(!S.week&&S.tab!=="Family"){v.append(box(el("p","First set each person's avoid list in Family. Then make the week."),row(btn("Family",()=>{S.tab="Family";render()}),btn("Plan my week",plan,true))));return}
+ if(S.tab==="Today"){const id=S.week[new Date().getDay()].d,h=box(el("h2","Tonight we're making"),el("div",EMO[id]||"🍽️",{className:"hero"}),el("p",D[id][0],{className:"big"}),el("div","✋ "+D[id][2]+" min of your hands"));h.className="card hello";
+  const go=btn("Let's cook! 👩‍🍳",()=>{cook=id;step=0;S.tab="Cook";render();read()});go.className="go";v.append(h,go,row(btn("🔀 Something else",()=>swap(new Date().getDay(),"d")),btn("🛒 Groceries",()=>{S.tab="Shop";render()})))}
+ if(S.tab==="Week"){const c=cost(S.week);v.append(requestBox());const meter=el("div",null,{className:"meter"}),fill=el("i");fill.style.width=Math.min(100,c/S.budget*100)+"%";if(c>S.budget)fill.className="over";meter.append(fill);
+  v.append(box(el("b","Est. groceries $"+c.toFixed(0)+" of $"+S.budget),meter,el("div",c>S.budget?"Over budget. Mark items you already have, or raise the budget.":"Within budget (estimated prices)",{className:c>S.budget?"warn":""}),btn("New week",plan)));
+  S.week.forEach((day,i)=>{const b=box(el("h2",DAYS[i]));["l","d"].forEach(s=>{const id=day[s];const h=el("div",null,{className:"dish"});h.append(el("span",EMO[id]||"🍽️"),el("div",(s==="l"?"Lunch: ":"Dinner: ")+D[id][0]+" · ✋ "+D[id][2]+" min"));b.append(h);swaps(id).forEach(x=>b.append(el("div","⚠ "+x.txt,{className:"warn"})));
+   b.append(row(btn("Cook",()=>{cook=id;step=0;S.tab="Cook";render();read()}),btn("Swap",()=>swap(i,s)),btn("👍",()=>rate(id,2,"loved it")),btn("👎",()=>rate(id,-3,"not liked")),btn("Too much work",()=>rate(id,-2,"too much work"))))});v.append(b)})}
+ if(S.tab==="Shop"){const t=totals(S.week),b=box(el("b","Est. total $"+cost(S.week).toFixed(0)),el("div","Tick what you already have. Check halal and allergen labels at purchase and delivery.",{className:"warn"}));
+  const lines=[];Object.entries(t).filter(([,q])=>q>0).forEach(([k,q])=>{const n=packs(k,q),line=n+" × "+name(k)+" ("+ING[k][1]+" "+ING[k][0]+")";if(!S.have[k])lines.push(line);
+   const c=el("input",null,{type:"checkbox",checked:!!S.have[k],onchange:()=>{S.have[k]=c.checked?1:0;S.ok=false;save();render()}}),l=el("label");l.append(c,bn(line)+" · $"+(n*ING[k][2]).toFixed(2));b.append(row(l))});
+  b.append(btn(S.ok?"Approved ✓ (copy again)":"Approve and copy list",()=>{S.ok=true;save();render();const txt=lines.join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say("List copied"),()=>prompt("Copy your list",lines.join(", ")))},S.ok));v.append(b)}
+ if(S.tab==="Cook"){if(!cook)cook=S.week[new Date().getDay()].d;const sel=el("select");Object.keys(D).forEach(id=>sel.append(el("option",D[id][0],{value:id,selected:id===cook})));sel.onchange=()=>{cook=sel.value;step=0;render()};
+  const st=D[cook][4],[t,m]=st[step].split("|"),raw=(D[cook][5]||[])[step],mm=meta(t),x=raw?{h:{low:1,medium:2,high:3}[raw.heat]||0,done:raw.done,fix:raw.fix}:{h:mm[0],done:mm[1]},
+   bar=row(...st.map((_,n)=>el("span","",{className:"seg"+(n<=step?" full":"")}))),
+   b=box(sel,bar,el("small","Step "+(step+1)+" of "+st.length),el("div",icon(t),{className:"hero"}),el("p",t,{className:"big mid"}));
+  if(x.h)b.append(gauge(x.h));if(x.done)b.append(el("div","👀 Done when: "+x.done,{className:"big"}));if(/brown onion/i.test(t))b.append(strip());if(x.fix)b.append(el("div","⚠ "+x.fix,{className:"warn"}));
+  b.append(row(btn("◀ Back",()=>move(-1)),btn("Read",read),step<st.length-1?btn("Next ▶",()=>move(1),true):btn("🎉 Done!",()=>{party();say("Dinner is ready. Great job!")},true)));
+  if(m)b.append(row(btn("Start "+m+" min timer",()=>startTimer(+m)),el("b","",{id:"clock",className:"hero"})));
+  const note=el("input",null,{className:"t",placeholder:bn("Feedback, e.g. less chili")});b.append(el("p","How was it?"),row(btn("👍",()=>rate(cook,2,"loved it")),btn("👎",()=>rate(cook,-3,"not liked"))),note,btn("Save note",()=>{if(note.value){rate(cook,0,note.value);note.value=""}}));
+  v.append(b,el("small","Say: next, back, repeat, timer, love it, didn't like, what's tonight. Check meat and eggs are fully cooked."))}
+ if(S.tab==="Jobs"){const J=["Shop or receive order","Wash and chop","Cook","Set table and serve","Dishes","Wipe counters and stove"];DAYS.forEach((d,i)=>{const b=box(el("h2",d));J.slice(i===0?0:2).forEach((j,n)=>b.append(el("div",j+": "+S.people[(n+i)%6].n)));v.append(b)})}
+ if(S.tab==="Family"){v.append(shareBox(),voiceBox(),fixBox());const num=(label,key)=>{const i=el("input",null,{type:"number",value:S[key],onchange:()=>{S[key]=+i.value||S[key];save();render()}}),l=el("label",label);l.append(i);return row(l)};
+  v.append(box(num("Weekly budget $","budget"),num("Max hands-on minutes","limit")));
+  S.people.forEach(p=>{const n=el("input",null,{value:p.n,onchange:()=>{p.n=n.value;save()}}),r=el("select");["basmati","konjac"].forEach(x=>r.append(el("option",x+" rice",{value:x,selected:p.rice===x})));r.onchange=()=>{p.rice=r.value;save()};
+   v.append(box(row(n,r),el("small","Avoids:"),row(...AV.map(a=>btn(a,()=>{p.avoid=p.avoid.includes(a)?p.avoid.filter(x=>x!==a):[...p.avoid,a];S.week=null;S.ok=false;save();render()},p.avoid.includes(a))))))});
+  const h=box(el("h2","Feedback log"));S.notes.slice(0,15).forEach(x=>h.append(el("div",x.t+" · "+x.m)));v.append(h,btn("Plan my week",()=>{S.tab="Week";plan()},true))}}
+window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#f=")){link=location.hash.slice(3);render()}});
+render();
+</script></body></html>
