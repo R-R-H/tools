@@ -268,7 +268,7 @@ Copied. Send it to whoever looks after the app.|কপি হয়েছে। 
 Family code|ফ্যামিলি কোড
 Make family link|ফ্যামিলি লিংক বানাও
 Open family setup|ফ্যামিলি সেটআপ খোলো
-Use at least 12 characters. A few words work well.|কমপক্ষে ১২ অক্ষর দাও। কয়েকটা শব্দ দিলে ভালো।
+Use at least 4 characters.|কমপক্ষে ৪ অক্ষর দাও।
 Link copied. Send it to your family, and tell them the code separately.|লিংক কপি হয়েছে। পরিবারকে পাঠাও, কোডটা আলাদা করে বলো।
 Wrong code or broken link.|কোড ভুল বা লিংক নষ্ট।
 Fix the words|শব্দ ঠিক করো
@@ -507,14 +507,14 @@ function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 let link=location.hash.startsWith("#f=")?location.hash.slice(3):"",note="";
 const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),unb=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 async function key(code,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code.trim()),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-async function seal(code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),data=new TextEncoder().encode(JSON.stringify({people:S.people,budget:S.budget,limit:S.limit,custom:S.custom,fix:S.fix||"",sugar:S.sugar||0,heart:S.heart||0,gear:S.gear,mygear:S.mygear,extra:S.extra,town:S.town||""}));
+async function seal(code){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),data=new TextEncoder().encode(JSON.stringify({people:S.people,budget:S.budget,limit:S.limit,custom:S.custom,fix:S.fix||"",gear:S.gear,mygear:S.mygear,extra:S.extra}));
  const c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await key(code,salt),data)),all=new Uint8Array(28+c.length);all.set(salt);all.set(iv,16);all.set(c,28);return b64(all)}
 async function unseal(code,text){const a=unb(text),d=await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(16,28)},await key(code,a.slice(0,16)),a.slice(28));return JSON.parse(new TextDecoder().decode(d))}
 const codeInput=()=>el("input",null,{className:"t",type:"password",placeholder:bn("Family code"),autocomplete:"off"});
 function unlockBox(){const i=codeInput();return box(el("h2","Open family setup"),i,row(btn("Open family setup",async()=>{try{const d=await unseal(i.value,link);
- if(!Array.isArray(d.people)||d.people.length<1||d.people.length>12)throw 0;S.people=d.people;S.budget=+d.budget||S.budget;S.limit=+d.limit||S.limit;S.fix=String(d.fix||"");if(d.gear&&typeof d.gear==="object")S.gear=d.gear;S.mygear=Array.isArray(d.mygear)?d.mygear.map(String):[];S.extra=Array.isArray(d.extra)?d.extra.map(String):[];S.town=String(d.town||"");S.sugar=d.sugar?1:0;S.heart=d.heart?1:0;S.custom={};
+ if(!Array.isArray(d.people)||d.people.length<1||d.people.length>12)throw 0;S.people=d.people;S.budget=+d.budget||S.budget;S.limit=+d.limit||S.limit;S.fix=String(d.fix||"");if(d.gear&&typeof d.gear==="object")S.gear=d.gear;S.mygear=Array.isArray(d.mygear)?d.mygear.map(String):[];S.extra=Array.isArray(d.extra)?d.extra.map(String):[];S.custom={};
  Object.entries(d.custom||{}).forEach(([id,r])=>{S.custom[id]=clean(r);reg(id,S.custom[id])});words();S.week=null;S.ok=false;S.tab="Today";if(fam===link){S.fam=fam}link="";note="";S.tab="Pantry";history.replaceState(null,"",location.pathname);save()}catch(e){note="Wrong code or broken link."}render()},true),btn("Not our family? Make your own",()=>{if(fam===link)S.fam=fam;link="";note="";S.tab="Family";save();history.replaceState(null,"",location.pathname);render()})),el("div",note,{className:"warn"}))}
-function shareBox(){const i=codeInput(),out=el("div","");const lock=btn("Copy locked family info",async()=>{if(i.value.trim().length<12){out.textContent=bn("Use at least 12 characters. A few words work well.");return}const t=await seal(i.value);try{await navigator.clipboard.writeText(t);out.textContent="Copied. Paste it into your Claude chat."}catch(e){out.textContent=t;out.style.wordBreak="break-all"}});return box(el("h2","Family code"),el("div","Use at least 12 characters. A few words work well."),i,row(btn("Make family link",async()=>{if(i.value.trim().length<12){out.textContent=bn("Use at least 12 characters. A few words work well.");return}
+function shareBox(){const i=codeInput(),out=el("div","");const lock=btn("Copy locked family info",async()=>{if(i.value.trim().length<4){out.textContent=bn("Use at least 4 characters.");return}const t=await seal(i.value);try{await navigator.clipboard.writeText(t);out.textContent="Copied. Paste it into your Claude chat."}catch(e){out.textContent=t;out.style.wordBreak="break-all"}});return box(el("h2","Family code"),el("div","Use at least 4 characters."),i,row(btn("Make family link",async()=>{if(i.value.trim().length<4){out.textContent=bn("Use at least 4 characters.");return}
  const u=location.origin+location.pathname+"#f="+await seal(i.value);try{await navigator.clipboard.writeText(u);out.textContent=bn("Link copied. Send it to your family, and tell them the code separately.")}catch(e){out.textContent=u;out.style.wordBreak="break-all"}},true),lock),out)}
 let feel="Anything";const has=(id,re)=>re.test(D[id][0]+" "+Object.keys(D[id][3]).join(" "));
 const FEEL={"Anything":()=>true,"Chicken":id=>has(id,/chicken/i),"Beef":id=>has(id,/beef/i),"Fish":id=>has(id,/fish|shrimp/i),"Lentils":id=>has(id,/lentil|\bdal\b/i),"Veggies":id=>D[id][1]==="l"&&!D[id][3].eggs,"Eggs":id=>has(id,/egg(?!plant)/i),"Quick":id=>D[id][2]<=15};
@@ -567,6 +567,7 @@ function heartTips(id,t){if(!S.heart)return[];const o=[];
 function heartBox(){if(!S.heart)return el("span");const a=el("a","NHLBI heart-healthy eating",{href:"https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-foods",target:"_blank",rel:"noopener"});
  return box(el("b","❤️ Heart and blood pressure"),...["Less salt. Use lemon, garlic, cilantro and spices for taste.","Cook with canola or soybean oil, not ghee or butter.","Fish and skinless chicken more often, beef less.","More vegetables."].map(x=>el("div",x)),el("small","Ask your doctor, especially with kidney disease or blood pressure medicine."),a)}
 const heartBtn=()=>row(btn(S.heart?"❤️ Heart friendly: on":"❤️ Heart friendly: off",()=>{S.heart=S.heart?0:1;save();render()},!!S.heart));
+if(S.sugar===undefined)S.sugar=1;if(S.heart===undefined)S.heart=1;
 function budgetBox(){const i=el("input",null,{type:"number",min:1,className:"t",value:S.budget,onchange:()=>{if(+i.value>0){S.budget=+i.value;save();render()}}}),l=el("label","Weekly budget $",{className:"num"});l.append(i);return l}
 function render(){const nav=document.getElementById("nav"),v=document.getElementById("view");
  if(S.week&&S.week.some(x=>!D[x.d]||!D[x.l]))S.week=null;if(cook&&!D[cook])cook=null;
