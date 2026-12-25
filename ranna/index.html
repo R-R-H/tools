@@ -103,7 +103,7 @@ function swap(i,s){const opts=Object.keys(D).filter(id=>D[id][1]===s),cur=S.week
 function party(){try{for(let i=0;i<24;i++){const p=el("div",["🎉","✨","🍅","🌶️","🥑","⭐"][i%6],{className:"pop"});p.style.left=Math.random()*95+"vw";p.style.animationDelay=Math.random()*.6+"s";document.body.append(p);setTimeout(()=>p.remove(),3200)}}catch(e){}}
 function rate(id,v,why){if(v>0)party();S.score[id]=Math.max(-9,Math.min(9,(S.score[id]||0)+v));S.notes.unshift({t:new Date().toLocaleDateString(),m:D[id][0]+": "+why});S.notes=S.notes.slice(0,100);save();say("Saved: "+why)}
 // voice (browser built-ins, no paid API)
-const EMO={"curry": "🍛", "beef": "🥘", "macher": "🐟", "chingri": "🦐", "dimcurry": "🥚", "khichuri": "🍲", "dal": "🥣", "bhorta": "🥔", "begun": "🍆", "shak": "🥬", "labra": "🥗", "dimbhaji": "🍳"};
+const EMO={"curry": "🍛", "beef": "🥘", "macher": "🐟", "chingri": "🦐", "dimcurry": "🥚", "khichuri": "🍲", "dal": "🥣", "bhorta": "🥔", "begun": "🍽️", "shak": "🥬", "labra": "🥗", "dimbhaji": "🍳"};
 const icon=t=>/rice/i.test(t)?"🍚":/chop|slice|shred|pick/i.test(t)?"🔪":/air fry/i.test(t)?"♨️":/simmer|brown|cook|scramble|steam|add/i.test(t)?"🍳":/mix|rub|season|stir|rinse|salsa/i.test(t)?"🥄":"🍽️";
 // [heat 1-3, done sign] for built-in steps
 function meta(t){if(/brown onion/i.test(t))return[2,"Soft and golden"];if(/chicken|patties/i.test(t)&&/air fry|add|cook/i.test(t))return[2,"Thickest part reads 165°F / 74°C"];
