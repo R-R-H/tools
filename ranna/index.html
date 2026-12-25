@@ -125,7 +125,7 @@ const SY=`Tonight we're making|আইজ রাইত আমরা বানা�
 Let's cook! 👩‍🍳|আও রান্ধি! 👩‍🍳
 Something else|আরকটা কুন্তা
 min of your hands|মিনিট আতর কাম
-First set each person's avoid list in Family. Then make the week.|পয়লা 'পরিবার'-অ গিয়া কে কিতা খাইতা নায় ঠিক করো। বাদে হপ্তা বানাও।
+First set each person's avoid list in Group. Then make the week.|পয়লা 'গ্রুপ'-অ গিয়া কে কিতা খাইতা নায় ঠিক করো। বাদে হপ্তা বানাও।
 Plan my week|আমার হপ্তা হাজাও
 Request a recipe|নয়া রেসিপি চাও
 Get recipe|রেসিপি আনো
@@ -325,7 +325,7 @@ Let's cook! 👩‍🍳|চলো রান্না করি! 👩‍🍳
 Something else|অন্য কিছু
 Groceries|বাজার
 min of your hands|মিনিট হাতের কাজ
-First set each person's avoid list in Family. Then make the week.|আগে 'পরিবার' ট্যাবে কে কী খাবে না সেটা ঠিক করো। তারপর সপ্তাহ বানাও।
+First set each person's avoid list in Group. Then make the week.|আগে 'গ্রুপ' ট্যাবে কে কী খাবে না সেটা ঠিক করো। তারপর সপ্তাহ বানাও।
 Plan my week|আমার সপ্তাহ সাজাও
 Request a recipe|নতুন রেসিপি চাও
 Recipe name, e.g. beef tehari|রেসিপির নাম, যেমন গরুর তেহারি
@@ -405,7 +405,7 @@ Today|আজ
 Week|সপ্তাহ
 Shop|বাজার
 Jobs|কাজ
-Family|পরিবার
+Group|গ্রুপ
 Sun|রবি
 Mon|সোম
 Tue|মঙ্গল
@@ -487,7 +487,7 @@ async function unseal(code,text){const a=unb(text),d=await crypto.subtle.decrypt
 const codeInput=()=>el("input",null,{className:"t",type:"password",placeholder:bn("Group code"),autocomplete:"off"});
 function unlockBox(){const i=codeInput();return box(el("h2","Open group setup"),i,row(btn("Open group setup",async()=>{try{const d=await unseal(i.value,link);
  if(!Array.isArray(d.people)||d.people.length<1||d.people.length>12)throw 0;S.people=d.people;S.budget=+d.budget||S.budget;S.limit=+d.limit||S.limit;S.fix=String(d.fix||"");if(d.gear&&typeof d.gear==="object")S.gear=d.gear;S.mygear=Array.isArray(d.mygear)?d.mygear.map(String):[];S.extra=Array.isArray(d.extra)?d.extra.map(String):[];S.custom={};
- Object.entries(d.custom||{}).forEach(([id,r])=>{S.custom[id]=clean(r);reg(id,S.custom[id])});words();S.week=null;S.ok=false;S.tab="Today";if(fam===link){S.fam=fam}link="";note="";S.tab="Pantry";history.replaceState(null,"",location.pathname);save()}catch(e){note="Wrong code or broken link."}render()},true),btn("No group code? Make your own",()=>{if(fam===link)S.fam=fam;link="";note="";S.tab="Family";save();history.replaceState(null,"",location.pathname);render()})),el("div",note,{className:"warn"}))}
+ Object.entries(d.custom||{}).forEach(([id,r])=>{S.custom[id]=clean(r);reg(id,S.custom[id])});words();S.week=null;S.ok=false;S.tab="Today";if(fam===link){S.fam=fam}link="";note="";S.tab="Pantry";history.replaceState(null,"",location.pathname);save()}catch(e){note="Wrong code or broken link."}render()},true),btn("No group code? Make your own",()=>{if(fam===link)S.fam=fam;link="";note="";S.tab="Group";save();history.replaceState(null,"",location.pathname);render()})),el("div",note,{className:"warn"}))}
 function shareBox(){const i=codeInput(),out=el("div","");const lock=btn("Copy locked group info",async()=>{if(i.value.trim().length<4){out.textContent=bn("Use at least 4 characters.");return}const t=await seal(i.value);try{await navigator.clipboard.writeText(t);out.textContent="Copied. Paste it into your Claude chat."}catch(e){out.textContent=t;out.style.wordBreak="break-all"}});return box(el("h2","Group code"),el("div","Use at least 4 characters."),i,row(btn("Make group link",async()=>{if(i.value.trim().length<4){out.textContent=bn("Use at least 4 characters.");return}
  const u=location.origin+location.pathname+"#f="+await seal(i.value);try{await navigator.clipboard.writeText(u);out.textContent=bn("Link copied. Send it to your group, and tell them the code separately.")}catch(e){out.textContent=u;out.style.wordBreak="break-all"}},true),lock),out)}
 let feel="Anything";const has=(id,re)=>re.test(D[id][0]+" "+Object.keys(D[id][3]).join(" "));
@@ -543,9 +543,9 @@ function heartBox(){if(!S.heart)return el("span");const a=el("a","NHLBI heart-he
 const heartBtn=()=>row(btn(S.heart?"❤️ Heart friendly: on":"❤️ Heart friendly: off",()=>{S.heart=S.heart?0:1;save();render()},!!S.heart));
 if(S.sugar===undefined)S.sugar=1;if(S.heart===undefined)S.heart=1;
 function budgetBox(){const i=el("input",null,{type:"number",min:1,className:"t",value:S.budget,onchange:()=>{if(+i.value>0){S.budget=+i.value;save();render()}}}),l=el("label","Weekly budget $",{className:"num"});l.append(i);return l}
-function render(){const nav=document.getElementById("nav"),v=document.getElementById("view");
+function render(){if(S.tab==="Fam"+"ily")S.tab="Group";const nav=document.getElementById("nav"),v=document.getElementById("view");
  if(S.week&&S.week.some(x=>!D[x.d]||!D[x.l]))S.week=null;if(cook&&!D[cook])cook=null;
- nav.replaceChildren(...[["Today","🏠","Home"],["Pantry","🧺","Pantry"],["Make","🍛","Make"],["Week","📅","Week"],["Family","👨‍👩‍👧","Family"]].map(([t,i,n])=>{const b=el("button",null,{onclick:()=>go(t),className:S.tab===t?"on":""});b.append(el("span",i),el("small",n));return b}));
+ nav.replaceChildren(...[["Today","🏠","Home"],["Pantry","🧺","Pantry"],["Make","🍛","Make"],["Week","📅","Week"],["Group","👨‍👩‍👧","Group"]].map(([t,i,n])=>{const b=el("button",null,{onclick:()=>go(t),className:S.tab===t?"on":""});b.append(el("span",i),el("small",n));return b}));
  const lang=btn("",()=>{S.lang=S.lang==="bn"?"en":"bn";save();render()});lang.className="lang";lang.textContent=S.lang==="bn"?"English":"বাংলা";
  const top=el("div",null,{className:"top"});top.append(el("b","Ranna"),lang);v.replaceChildren(top);
  if(typeof link!=="undefined"&&link)v.append(unlockBox());
@@ -554,7 +554,7 @@ function render(){const nav=document.getElementById("nav"),v=document.getElement
   if(S.week){const id=S.week[new Date().getDay()].d;g.append(tile(EMO[id],"Tonight",D[id][0],()=>{cook=id;step=0;go("Cook")},true))}else g.append(tile("✨","Plan my week","Dinner and lunch for 7 days",plan,true));
   g.append(tile("🍛","What can I make?",ready+" ready now",()=>go("Make")),tile("🧺","Pantry",Object.values(S.have).filter(Boolean).length+" items in stock",()=>go("Pantry")),
    tile("🛒","Groceries",S.week?"$"+cost(S.week).toFixed(0)+" of $"+S.budget:"Plan a week first",()=>go("Shop")),tile("🍳","Equipment",Object.keys(GEAR).filter(k=>S.gear[k]).length+" selected",()=>go("Gear")),
-   tile("🥡","Meal prep","Cook ahead",()=>go("Prep")),tile("🙌","Jobs","Who does what",()=>go("Jobs")),tile("👨‍👩‍👧","Family",S.people.length+" people",()=>go("Family")));v.append(g)}
+   tile("🥡","Meal prep","Cook ahead",()=>go("Prep")),tile("🙌","Jobs","Who does what",()=>go("Jobs")),tile("👨‍👩‍👧","Group",S.people.length+" people",()=>go("Group")));v.append(g)}
  if(S.tab==="Pantry"){head("What's in the kitchen?");const s=el("input",null,{className:"t",placeholder:bn("Search"),value:find});v.append(s);const wrap=el("div");v.append(wrap);
   const draw=()=>{const q0=find.trim(),known=CATS.flatMap(c=>c[2]).some(k=>ING[k]&&(name(k).toLowerCase()===q0.toLowerCase()||bn(name(k))===q0));wrap.replaceChildren(...(q0&&!known&&!S.extra.includes(q0)?[row(btn("Add: "+q0,()=>{S.extra.push(q0);find="";save();render()},true))]:[]),...(S.extra.length?[fold("px","📌 My items",[row(...S.extra.map(x=>btn(x+" ✕",()=>{S.extra=S.extra.filter(y=>y!==x);save();render()},true)))],true)]:[]),...CATS.map(([i,title,keys])=>{const q=find.trim().toLowerCase(),show=keys.filter(k=>ING[k]&&(!q||name(k).toLowerCase().includes(q)||bn(name(k)).includes(q)));if(!show.length)return el("span");
     const chips=row(...show.map(k=>btn(name(k),()=>{S.have[k]=S.have[k]?0:1;S.ok=false;save();render()},!!S.have[k])));const f=fold("p"+title,i+" "+title,[chips],!!q);const c=el("small",keys.filter(k=>S.have[k]).length+" / "+keys.length,{className:"count"});f.querySelector("summary").append(c);if(q)f.open=true;return f}))};
@@ -588,7 +588,7 @@ function render(){const nav=document.getElementById("nav"),v=document.getElement
   if(m)b.append(row(btn("Start "+m+" min timer",()=>startTimer(+m)),el("b","",{id:"clock",className:"hero"})));
   const note=el("input",null,{className:"t",placeholder:bn("Feedback, e.g. less chili")});v.append(b,plateBox(cook),heartBox(),fold("fb","How was it?",[row(btn("👍",()=>rate(cook,2,"loved it")),btn("👎",()=>rate(cook,-3,"not liked"))),note,btn("Save note",()=>{if(note.value){rate(cook,0,note.value);note.value=""}})]),el("small","Check meat and eggs are fully cooked."))}
  if(S.tab==="Jobs"){head("Jobs");const J=["Shop or receive order","Wash and chop","Cook","Set table and serve","Dishes","Wipe counters and stove"],today=new Date().getDay();DAYS.forEach((d,i)=>v.append(fold("j"+i,d,J.slice(i===0?0:2).map((j,n)=>el("div",j+": "+S.people[(n+i)%S.people.length].n)),i===today)))}
- if(S.tab==="Family"){head("Family");S.people.forEach((p,i)=>{const n=el("input",null,{value:bn(p.n),onchange:()=>{p.n=n.value;save();render()}}),r=el("select");["basmati","konjac"].forEach(x=>r.append(el("option",x+" rice",{value:x,selected:p.rice===x})));r.onchange=()=>{p.rice=r.value;save()};
+ if(S.tab==="Group"){head("Group");S.people.forEach((p,i)=>{const n=el("input",null,{value:bn(p.n),onchange:()=>{p.n=n.value;save();render()}}),r=el("select");["basmati","konjac"].forEach(x=>r.append(el("option",x+" rice",{value:x,selected:p.rice===x})));r.onchange=()=>{p.rice=r.value;save()};
     v.append(fold("f"+i,p.n+(p.avoid.length?" ⚠":""),[row(n,r),el("small","Avoids:"),row(...AV.map(a=>btn(a,()=>{p.avoid=p.avoid.includes(a)?p.avoid.filter(x=>x!==a):[...p.avoid,a];S.week=null;S.ok=false;save();render()},p.avoid.includes(a)))),row(btn("Remove",()=>{if(S.people.length>1){S.people=S.people.filter(x=>x!==p);openBox={};S.week=null;S.ok=false;save();render()}}))]))});
   v.append(row(btn("Add a person",()=>{if(S.people.length<12){S.people.push({n:"Person "+(S.people.length+1),avoid:[],rice:"basmati"});S.week=null;S.ok=false;save();render()}})));
   const num=(label,key)=>{const i=el("input",null,{type:"number",value:S[key],onchange:()=>{S[key]=+i.value||S[key];save();render()}}),l=el("label",label,{className:"num"});l.append(i);return row(l)};
