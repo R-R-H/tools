@@ -83,19 +83,8 @@ function clean(r){const n=(v,d)=>Number.isFinite(+v)&&+v>0?+v:d,t=v=>String(v||"
  ingredients:r.ingredients.slice(0,25).map(g=>({key:t(g.key).toLowerCase(),qty:n(g.qty,1),unit:t(g.unit),pack:n(g.pack,1),price:n(g.price,3),tags:(Array.isArray(g.tags)?g.tags:[]).filter(a=>AV.includes(a))})),
  steps:r.steps.slice(0,12).map(x=>({do:t(x.do).replace(/\|/g," "),heat:["low","medium","high"].includes(x.heat)?x.heat:"",min:Number.isFinite(+x.min)&&+x.min>0?+x.min:0,done:t(x.done),fix:t(x.fix)}))}}
 let draft=null,busy=false,msg="",want="";
-async function ask(){if(busy||!want.trim())return;if(!window.claude){const m="Please add this recipe to Ranna: "+want.trim();try{await navigator.clipboard.writeText(m);msg="Copied. Send it to whoever looks after the app."}catch(e){msg=m}render();return}busy=true;draft=null;msg="Writing the recipe...";render();
- try{const sample=window.claude?await window.claude.use("sample"):null;if(!sample){msg="Recipe requests only work when this page is opened inside Claude.";return}
- const keys=Object.entries(ING).map(([k,v])=>k+" ("+v[0]+", pack of "+v[1]+")").join("; ");
- const r=await sample.json("Write a halal home recipe for 6 servings: "+want.slice(0,100)+". Reply with JSON only: {name, slot:'l' or 'd', hands: hands-on minutes, ingredients:[{key, qty, unit, pack: amount per store package in that unit, price: estimated US dollars per package, tags: any of "+AV.join(",")+"}], steps:[{do: max 15 words, heat:'low'|'medium'|'high'|'', min: minutes or 0, done: how it looks, feels or smells when done, fix: likely mistake and fix}]}. Reuse these ingredient keys and units when they fit: "+keys+". Use exact amounts. "+(S.lang==="bn"?"Write name, do, done and fix in friendly everyday Sylheti written in Bengali script. Keep ingredient keys, units, heat and tags in English. ":"")+" No pork or alcohol. Give safe internal temperature for meat (all poultry including ground 165F, other ground meat 160F) and fish (145F) in the done field.",{cache:false});
- draft=clean(r);msg=""}catch(e){msg="Could not get a recipe. Try again."}finally{busy=false;render()}}
 function addDraft(){const id="c"+Date.now();S.custom[id]=draft;reg(id,draft);draft=null;want="";msg="Added. It can show up in the next new week, or pick it in Cook.";save();render()}
 const FORM="";
-function requestBox(){if(FORM)return box(el("h2","Request a recipe"),row(btn("Request a new recipe",()=>window.open(FORM,"_blank","noopener"),true)));const i=el("input",null,{className:"t",placeholder:bn("Recipe name, e.g. beef tehari"),value:want,oninput:()=>want=i.value});
- const b=box(el("h2","Request a recipe"),i,row(btn(!window.claude?"Copy my request":busy?"Working...":"Get recipe",ask,true)),el("div",msg));
- if(draft){b.append(el("h2",draft.name),el("div","AI-written and unchecked. Read it before adding.",{className:"warn"}));
-  draft.ingredients.forEach(g=>b.append(el("div","• "+g.qty+" "+g.unit+" "+g.key+(g.tags.length?" ["+g.tags.join(", ")+"]":""))));
-  draft.steps.forEach((x,n)=>b.append(el("div",(n+1)+". "+x.do+(x.done?" (done: "+x.done+")":""))));
-  b.append(row(btn("Add to my recipes",addDraft,true),btn("Discard",()=>{draft=null;render()})))}return b}
 Object.entries(S.custom).forEach(([id,r])=>reg(id,r));
 const save=()=>{try{localStorage.kitchenBrain=JSON.stringify(S)}catch(e){}};
 const name=k=>NICE[k]||k;
@@ -581,8 +570,7 @@ function render(){const nav=document.getElementById("nav"),v=document.getElement
  if(S.tab==="Week"){if(!S.week)planFirst(v);else{const c=cost(S.week),meter=el("div",null,{className:"meter"}),fill=el("i");fill.style.width=Math.min(100,c/S.budget*100)+"%";if(c>S.budget)fill.className="over";meter.append(fill);
    v.append(box(el("b","Est. groceries $"+c.toFixed(0)+" of $"+S.budget),meter,budgetBox(),row(btn("Grocery list",()=>go("Shop"),true),btn("New week",plan))));
    const today=new Date().getDay();S.week.forEach((day,i)=>{const kids=[];["l","d"].forEach(s=>{const id=day[s],h=el("div",null,{className:"dish"});h.append(el("span",EMO[id]),el("div",bn(s==="l"?"Lunch: ":"Dinner: ")+bn(D[id][0])));kids.push(h);swaps(id).forEach(x=>kids.push(el("div","⚠ "+x.txt,{className:"warn"})));
-     kids.push(row(btn("Cook",()=>{cook=id;step=0;go("Cook")}),btn("Swap",()=>swap(i,s)),btn("👍",()=>rate(id,2,"loved it")),btn("👎",()=>rate(id,-3,"not liked"))))});v.append(fold("w"+i,bn(DAYS[i])+" · "+bn(D[day.d][0]).split(" (")[0],kids,i===today))})}
-  v.append(requestBox())}
+     kids.push(row(btn("Cook",()=>{cook=id;step=0;go("Cook")}),btn("Swap",()=>swap(i,s)),btn("👍",()=>rate(id,2,"loved it")),btn("👎",()=>rate(id,-3,"not liked"))))});v.append(fold("w"+i,bn(DAYS[i])+" · "+bn(D[day.d][0]).split(" (")[0],kids,i===today))})}}
  if(S.tab==="Shop"){head("Grocery list");v.append(budgetBox());if(S.sugar)v.append(el("div","🥬 Half: vegetables that are not starchy",{className:"where"}));v.append(localBox());if(!S.week)planFirst(v);else{const t=totals(S.week),b=box(el("b","Est. total $"+cost(S.week).toFixed(0)),el("div","Tick what you already have. Check halal and allergen labels at purchase and delivery.",{className:"warn"})),lines=[];
    Object.entries(t).filter(([,q])=>q>0).forEach(([k,q])=>{const n=packs(k,q),line=n+" × "+name(k)+" ("+ING[k][1]+" "+ING[k][0]+")";if(!S.have[k])lines.push(line);const c=el("input",null,{type:"checkbox",checked:!!S.have[k],onchange:()=>{S.have[k]=c.checked?1:0;S.ok=false;save();render()}}),l=el("label");l.append(c,bn(line)+" · $"+(n*ING[k][2]).toFixed(2));b.append(row(l))});
    b.append(btn(S.ok?"Approved ✓ (copy again)":"Approve and copy list",()=>{S.ok=true;save();render();const txt=lines.join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say("List copied"),()=>prompt("Copy your list",lines.join(", ")))},true));v.append(b)}}
