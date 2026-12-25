@@ -43,6 +43,7 @@ details>*+*{margin-top:8px}
 .where{font-size:20px;font-weight:700;background:var(--bg);border-radius:14px;padding:10px 12px;margin:8px 0}
 .maps{display:block;width:100%;padding:12px;border-radius:14px;background:var(--bg);color:inherit;text-decoration:none;font-weight:700}
 
+.num{display:block;width:100%}.num input{display:block;box-sizing:border-box;width:100%}
 </style></head><body><main>
 <nav id="nav"></nav><div id="say" class="row"></div><div id="view"></div></main>
 <script>
@@ -487,7 +488,7 @@ async function say(m){m=bn(m);document.getElementById("say").textContent=m;const
  try{const t=window.claude?await window.claude.use("tts"):null;if(t)return await t.speak(m.slice(0,500),{voice:v,language:S.lang==="bn"?"bn":"en"})}catch(e){return}
  try{speechSynthesis.cancel();speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(m),{lang:S.lang==="bn"?"bn-BD":"en-US"}))}catch(e){}}
 function fixBox(){const a=el("input",null,{className:"t",placeholder:bn("English word")}),b=el("input",null,{className:"t",placeholder:bn("Your Bangla word")}),lines=(S.fix||"").split("\n").filter(Boolean);
- return box(el("div","If a Bangla word sounds wrong, type the English and the word you want."),a,b,row(btn("Change it",()=>{const x=a.value.trim().replace(/\|/g,""),y=b.value.trim().replace(/\|/g,"");if(x&&y){S.fix=[...lines.filter(l=>l.split("|")[0]!==x),x+"|"+y].join("\n");words();save();render()}},true)),row(...lines.map(l=>{const c=el("button",l.replace("|"," → ")+" ✕",{onclick:()=>{S.fix=lines.filter(m=>m!==l).join("\n");words();save();render()}});return c})))}
+ return box(el("div","If a Bangla word sounds wrong, type the English and the word you want."),a,b,row(btn("Change it",()=>{const x=a.value.trim().replace(/\|/g,""),y=b.value.trim().replace(/\|/g,"");if(x&&y){S.fix=[...lines.filter(l=>l.split("|")[0]!==x),x+"|"+y].join("\n");words();save();render()}},true)),row(...lines.map(l=>{const c=el("button",l.replace("|"," → ")+" ✕",{onclick:()=>{S.fix=lines.filter(m=>m!==l).join("\n");words();save();render()}});c.textContent=l.replace("|"," → ")+" ✕";return c})))}
 function voiceBox(){return box(row(),el("h2","Reading voice"),row(...(window.claude?["buttery","airy","glassy","rounded","off"]:["on","off"]).map(v=>btn(v,()=>{S.voice=v;save();render();say("Hi! Let's cook something tasty.")},(window.claude?(S.voice||"buttery")===v:(v==="off")===(S.voice==="off"))))))}
 function startTimer(min){clearInterval(timer);const end=Date.now()+min*6e4;timer=setInterval(()=>{const left=Math.round((end-Date.now())/1e3),el=document.getElementById("clock");if(el)el.textContent=left>0?Math.floor(left/60)+":"+String(left%60).padStart(2,"0"):"Done";if(left<=0){clearInterval(timer);say("Timer done")}},500)}
 function read(){const [t]=D[cook][4][step].split("|");say(t)}
@@ -615,7 +616,7 @@ function render(){const nav=document.getElementById("nav"),v=document.getElement
  if(S.tab==="Family"){head("Family");S.people.forEach((p,i)=>{const n=el("input",null,{value:bn(p.n),onchange:()=>{p.n=n.value;save();render()}}),r=el("select");["basmati","konjac"].forEach(x=>r.append(el("option",x+" rice",{value:x,selected:p.rice===x})));r.onchange=()=>{p.rice=r.value;save()};
     v.append(fold("f"+i,p.n+(p.avoid.length?" ⚠":""),[row(n,r),el("small","Avoids:"),row(...AV.map(a=>btn(a,()=>{p.avoid=p.avoid.includes(a)?p.avoid.filter(x=>x!==a):[...p.avoid,a];S.week=null;S.ok=false;save();render()},p.avoid.includes(a)))),row(btn("Remove",()=>{if(S.people.length>1){S.people=S.people.filter(x=>x!==p);openBox={};S.week=null;S.ok=false;save();render()}}))]))});
   v.append(row(btn("Add a person",()=>{if(S.people.length<12){S.people.push({n:"Person "+(S.people.length+1),avoid:[],rice:"basmati"});S.week=null;S.ok=false;save();render()}})));
-  const num=(label,key)=>{const i=el("input",null,{type:"number",value:S[key],onchange:()=>{S[key]=+i.value||S[key];save();render()}}),l=el("label",label);l.append(i);return row(l)};
+  const num=(label,key)=>{const i=el("input",null,{type:"number",value:S[key],onchange:()=>{S[key]=+i.value||S[key];save();render()}}),l=el("label",label,{className:"num"});l.append(i);return row(l)};
   v.append(fold("health","🩺 Health settings",[sugarBtn(),heartBtn()]),fold("bud","💵 Budget and time",[num("Weekly budget $","budget"),num("Max hands-on minutes","limit")]),fold("code","🔒 Family code",[...shareBox().childNodes]),fold("voice","🔊 Reading voice",[...voiceBox().childNodes]),fold("words","✏️ Change a Bangla word",[...fixBox().childNodes]),
    fold("log","📝 Feedback log",S.notes.slice(0,15).map(x=>el("div",x.t+" · "+x.m))),row(btn("Plan my week",()=>{S.tab="Week";plan()},true)))}}
 
