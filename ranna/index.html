@@ -169,7 +169,7 @@ Chicken curry + rice|মুরগার সালন আর ভাত
 Lentil dal + rice|ডাইল ভাত
 Soft and golden|নরম আর সোনালি
 Water gone, grain soft|পানি হুকাইয়া ভাত নরম`;
-const BN0=`Your town or ZIP|তোমার শহর বা জিপ কোড
+const BN0=`Health settings|স্বাস্থ্য সেটিংস\non|চালু\nPerson|মানুষ\nMe|আমি\nMom|আম্মু\nBaba|আব্বু\nChange a Bangla word|কোনো বাংলা শব্দ বদলাও\nIf a Bangla word sounds wrong, type the English and the word you want.|কোনো বাংলা শব্দ ভুল লাগলে, ইংরেজিটা আর তুমি যে শব্দ চাও তা লেখো।\nEnglish word|ইংরেজি শব্দ\nYour Bangla word|তোমার বাংলা শব্দ\nChange it|বদলাও\nYour town or ZIP|তোমার শহর বা জিপ কোড
 Where to get it|কোথায় পাবে
 Halal meat|হালাল মাংস
 Bangladeshi grocery|বাংলাদেশি দোকান
@@ -486,7 +486,8 @@ let cook=null,step=0,timer=null,rec=null,listening=false;
 async function say(m){m=bn(m);document.getElementById("say").textContent=m;const v=S.voice||"buttery";if(v==="off")return;
  try{const t=window.claude?await window.claude.use("tts"):null;if(t)return await t.speak(m.slice(0,500),{voice:v,language:S.lang==="bn"?"bn":"en"})}catch(e){return}
  try{speechSynthesis.cancel();speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(m),{lang:S.lang==="bn"?"bn-BD":"en-US"}))}catch(e){}}
-function fixBox(){const t=el("textarea",null,{className:"t",rows:4,value:S.fix||"",placeholder:"Next|পরেরটা"});return box(el("b","Fix the words"),el("div","One per line: English|বাংলা"),t,btn("Save",()=>{S.fix=t.value;words();save();render()},true))}
+function fixBox(){const a=el("input",null,{className:"t",placeholder:bn("English word")}),b=el("input",null,{className:"t",placeholder:bn("Your Bangla word")}),lines=(S.fix||"").split("\n").filter(Boolean);
+ return box(el("div","If a Bangla word sounds wrong, type the English and the word you want."),a,b,row(btn("Change it",()=>{const x=a.value.trim().replace(/\|/g,""),y=b.value.trim().replace(/\|/g,"");if(x&&y){S.fix=[...lines.filter(l=>l.split("|")[0]!==x),x+"|"+y].join("\n");words();save();render()}},true)),row(...lines.map(l=>{const c=el("button",l.replace("|"," → ")+" ✕",{onclick:()=>{S.fix=lines.filter(m=>m!==l).join("\n");words();save();render()}});return c})))}
 function voiceBox(){return box(row(),el("h2","Reading voice"),row(...(window.claude?["buttery","airy","glassy","rounded","off"]:["on","off"]).map(v=>btn(v,()=>{S.voice=v;save();render();say("Hi! Let's cook something tasty.")},(window.claude?(S.voice||"buttery")===v:(v==="off")===(S.voice==="off"))))))}
 function startTimer(min){clearInterval(timer);const end=Date.now()+min*6e4;timer=setInterval(()=>{const left=Math.round((end-Date.now())/1e3),el=document.getElementById("clock");if(el)el.textContent=left>0?Math.floor(left/60)+":"+String(left%60).padStart(2,"0"):"Done";if(left<=0){clearInterval(timer);say("Timer done")}},500)}
 function read(){const [t]=D[cook][4][step].split("|");say(t)}
@@ -611,11 +612,11 @@ function render(){const nav=document.getElementById("nav"),v=document.getElement
   if(m)b.append(row(btn("Start "+m+" min timer",()=>startTimer(+m)),el("b","",{id:"clock",className:"hero"})));
   const note=el("input",null,{className:"t",placeholder:bn("Feedback, e.g. less chili")});v.append(b,plateBox(cook),heartBox(),fold("fb","How was it?",[row(btn("👍",()=>rate(cook,2,"loved it")),btn("👎",()=>rate(cook,-3,"not liked"))),note,btn("Save note",()=>{if(note.value){rate(cook,0,note.value);note.value=""}})]),el("small","Check meat and eggs are fully cooked."))}
  if(S.tab==="Jobs"){head("Jobs");const J=["Shop or receive order","Wash and chop","Cook","Set table and serve","Dishes","Wipe counters and stove"],today=new Date().getDay();DAYS.forEach((d,i)=>v.append(fold("j"+i,d,J.slice(i===0?0:2).map((j,n)=>el("div",j+": "+S.people[(n+i)%S.people.length].n)),i===today)))}
- if(S.tab==="Family"){head("Family");v.append(sugarBtn(),plateBox(),heartBtn(),heartBox());S.people.forEach((p,i)=>{const n=el("input",null,{value:p.n,onchange:()=>{p.n=n.value;save();render()}}),r=el("select");["basmati","konjac"].forEach(x=>r.append(el("option",x+" rice",{value:x,selected:p.rice===x})));r.onchange=()=>{p.rice=r.value;save()};
+ if(S.tab==="Family"){head("Family");S.people.forEach((p,i)=>{const n=el("input",null,{value:bn(p.n),onchange:()=>{p.n=n.value;save();render()}}),r=el("select");["basmati","konjac"].forEach(x=>r.append(el("option",x+" rice",{value:x,selected:p.rice===x})));r.onchange=()=>{p.rice=r.value;save()};
     v.append(fold("f"+i,p.n+(p.avoid.length?" ⚠":""),[row(n,r),el("small","Avoids:"),row(...AV.map(a=>btn(a,()=>{p.avoid=p.avoid.includes(a)?p.avoid.filter(x=>x!==a):[...p.avoid,a];S.week=null;S.ok=false;save();render()},p.avoid.includes(a)))),row(btn("Remove",()=>{if(S.people.length>1){S.people=S.people.filter(x=>x!==p);openBox={};S.week=null;S.ok=false;save();render()}}))]))});
   v.append(row(btn("Add a person",()=>{if(S.people.length<12){S.people.push({n:"Person "+(S.people.length+1),avoid:[],rice:"basmati"});S.week=null;S.ok=false;save();render()}})));
   const num=(label,key)=>{const i=el("input",null,{type:"number",value:S[key],onchange:()=>{S[key]=+i.value||S[key];save();render()}}),l=el("label",label);l.append(i);return row(l)};
-  v.append(fold("bud","💵 Budget and time",[num("Weekly budget $","budget"),num("Max hands-on minutes","limit")]),fold("code","🔒 Family code",[...shareBox().childNodes]),fold("voice","🔊 Reading voice",[...voiceBox().childNodes]),fold("words","✏️ Fix the words",[...fixBox().childNodes]),
+  v.append(fold("health","🩺 Health settings",[sugarBtn(),heartBtn()]),fold("bud","💵 Budget and time",[num("Weekly budget $","budget"),num("Max hands-on minutes","limit")]),fold("code","🔒 Family code",[...shareBox().childNodes]),fold("voice","🔊 Reading voice",[...voiceBox().childNodes]),fold("words","✏️ Change a Bangla word",[...fixBox().childNodes]),
    fold("log","📝 Feedback log",S.notes.slice(0,15).map(x=>el("div",x.t+" · "+x.m))),row(btn("Plan my week",()=>{S.tab="Week";plan()},true)))}}
 
 window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#f=")){link=location.hash.slice(3);render()}});
