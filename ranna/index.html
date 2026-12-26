@@ -158,7 +158,7 @@ Chicken curry + rice|মুরগার সালন আর ভাত
 Lentil dal + rice|ডাইল ভাত
 Soft and golden|নরম আর সোনালি
 Water gone, grain soft|পানি হুকাইয়া ভাত নরম`;
-const BN0=`Health settings|স্বাস্থ্য সেটিংস\non|চালু\nPerson|মানুষ\nMe|আমি\nMom|আম্মু\nBaba|আব্বু\nChange a Bangla word|কোনো বাংলা শব্দ বদলাও\nIf a Bangla word sounds wrong, type the English and the word you want.|কোনো বাংলা শব্দ ভুল লাগলে, ইংরেজিটা আর তুমি যে শব্দ চাও তা লেখো।\nEnglish word|ইংরেজি শব্দ\nYour Bangla word|তোমার বাংলা শব্দ\nChange it|বদলাও\nYour town or ZIP|তোমার শহর বা জিপ কোড
+const BN0=`Blender or grinder|ব্লেন্ডার বা গ্রাইন্ডার\nFor onion, ginger and garlic paste|পেঁয়াজ, আদা আর রসুন বাটার জন্য\nOr blend them into a paste in the blender.|অথবা ব্লেন্ডারে বেটে নাও।\nHealth settings|স্বাস্থ্য সেটিংস\non|চালু\nPerson|মানুষ\nMe|আমি\nMom|আম্মু\nBaba|আব্বু\nChange a Bangla word|কোনো বাংলা শব্দ বদলাও\nIf a Bangla word sounds wrong, type the English and the word you want.|কোনো বাংলা শব্দ ভুল লাগলে, ইংরেজিটা আর তুমি যে শব্দ চাও তা লেখো।\nEnglish word|ইংরেজি শব্দ\nYour Bangla word|তোমার বাংলা শব্দ\nChange it|বদলাও\nYour town or ZIP|তোমার শহর বা জিপ কোড
 Where to get it|কোথায় পাবে
 Halal meat|হালাল মাংস
 Bangladeshi grocery|বাংলাদেশি দোকান
@@ -507,10 +507,10 @@ const noGear=id=>["stove",...(NEEDS[id]||[])].filter(g=>!S.gear[g]&&!(g==="pot"&
 const missing=id=>Object.keys(D[id][3]).filter(k=>!S.have[k]);
 const CATS=[["🍗","Meat, fish and eggs",["chicken","beef","fish","shrimp","eggs"]],["🌾","Rice, lentils and staples",["rice","konjac","lentils","oil","yogurt"]],["🥬","Vegetables and fresh",["onion","garlic","ginger","greenchili","cilantro","tomato","potato","eggplant","spinach","veg"]],["🧂","Spices",["turmeric","cumin","coriander","chilipowder","panch","salt"]]];
 const planFirst=v=>v.append(box(el("p","No week planned yet."),row(btn("Plan my week",plan,true))));
-Object.assign(GEAR,{microwave:["📟","Microwave","Potatoes and reheating"],airfryer:["♨️","Air fryer","Can fry fish and eggplant"],pressure:["⏲️","Pressure cooker","Follow its manual"]});
+Object.assign(GEAR,{microwave:["📟","Microwave","Potatoes and reheating"],airfryer:["♨️","Air fryer","Can fry fish and eggplant"],pressure:["⏲️","Pressure cooker","Follow its manual"],blender:["🌀","Blender or grinder","For onion, ginger and garlic paste"]});
 // which tool this step goes in, based on what the household has
 function where(id,t){const g=S.gear,out=[];
- if(/^(Rinse|Chop|Wash|Rub|Cut|Slice|Peel|Mash)/.test(t)&&!/cook/.test(t))return["Do this on a cutting board or in a bowl."];
+ if(/^(Rinse|Chop|Wash|Rub|Cut|Slice|Peel|Mash)/.test(t)&&!/cook/.test(t))return["Do this on a cutting board or in a bowl.",...(g.blender&&/^Chop.*garlic/.test(t)?["Or blend them into a paste in the blender."]:[])];
  if(/cook it$/.test(t))return[g.ricecooker?"Put the rice and water in the rice cooker and press cook.":"Put it in a pot with a lid on the stove."];
  const n=NEEDS[id]||[],pan=/fry/i.test(t)?n.includes("pan"):!n.includes("pot");
  out.push(pan?"Put it in the frying pan or karahi on the stove.":"Put it in the big pot on the stove.");
