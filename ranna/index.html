@@ -44,6 +44,7 @@ details>*+*{margin-top:8px}
 .maps{display:block;width:100%;padding:12px;border-radius:14px;background:var(--bg);color:inherit;text-decoration:none;font-weight:700}
 
 .num{display:block;width:100%}.num input{display:block;box-sizing:border-box;width:100%}
+.find{padding:14px 16px;border-radius:18px;border:2px solid var(--a);box-sizing:border-box;background:transparent;color:inherit;margin:4px 0}.chips{flex-wrap:nowrap!important;overflow-x:auto}.chips button{flex:0 0 auto}[hidden]{display:none!important}
 </style></head><body><main>
 <nav id="nav"></nav><div id="say" class="row"></div><div id="view"></div></main>
 <script>
@@ -158,7 +159,7 @@ Chicken curry + rice|মুরগার সালন আর ভাত
 Lentil dal + rice|ডাইল ভাত
 Soft and golden|নরম আর সোনালি
 Water gone, grain soft|পানি হুকাইয়া ভাত নরম`;
-const BN0=`Blender or grinder|ব্লেন্ডার বা গ্রাইন্ডার\nFor onion, ginger and garlic paste|পেঁয়াজ, আদা আর রসুন বাটার জন্য\nOr blend them into a paste in the blender.|অথবা ব্লেন্ডারে বেটে নাও।\nHealth settings|স্বাস্থ্য সেটিংস\non|চালু\nPerson|মানুষ\nMe|আমি\nMom|আম্মু\nBaba|আব্বু\nChange a Bangla word|কোনো বাংলা শব্দ বদলাও\nIf a Bangla word sounds wrong, type the English and the word you want.|কোনো বাংলা শব্দ ভুল লাগলে, ইংরেজিটা আর তুমি যে শব্দ চাও তা লেখো।\nEnglish word|ইংরেজি শব্দ\nYour Bangla word|তোমার বাংলা শব্দ\nChange it|বদলাও\nYour town or ZIP|তোমার শহর বা জিপ কোড
+const BN0=`Search a dish or ingredient|রান্না বা উপকরণ খোঁজো\nBlender or grinder|ব্লেন্ডার বা গ্রাইন্ডার\nFor onion, ginger and garlic paste|পেঁয়াজ, আদা আর রসুন বাটার জন্য\nOr blend them into a paste in the blender.|অথবা ব্লেন্ডারে বেটে নাও।\nHealth settings|স্বাস্থ্য সেটিংস\non|চালু\nPerson|মানুষ\nMe|আমি\nMom|আম্মু\nBaba|আব্বু\nChange a Bangla word|কোনো বাংলা শব্দ বদলাও\nIf a Bangla word sounds wrong, type the English and the word you want.|কোনো বাংলা শব্দ ভুল লাগলে, ইংরেজিটা আর তুমি যে শব্দ চাও তা লেখো।\nEnglish word|ইংরেজি শব্দ\nYour Bangla word|তোমার বাংলা শব্দ\nChange it|বদলাও\nYour town or ZIP|তোমার শহর বা জিপ কোড
 Where to get it|কোথায় পাবে
 Halal meat|হালাল মাংস
 Bangladeshi grocery|বাংলাদেশি দোকান
@@ -543,6 +544,7 @@ function heartBox(){if(!S.heart)return el("span");const a=el("a","NHLBI heart-he
 const heartBtn=()=>row(btn(S.heart?"❤️ Heart friendly: on":"❤️ Heart friendly: off",()=>{S.heart=S.heart?0:1;save();render()},!!S.heart));
 if(S.sugar===undefined)S.sugar=1;if(S.heart===undefined)S.heart=1;
 function budgetBox(){const i=el("input",null,{type:"number",min:1,className:"t",value:S.budget,onchange:()=>{if(+i.value>0){S.budget=+i.value;save();render()}}}),l=el("label","Weekly budget $",{className:"num"});l.append(i);return l}
+let dishQ="";
 function render(){if(S.tab==="Fam"+"ily")S.tab="Group";const nav=document.getElementById("nav"),v=document.getElementById("view");
  if(S.week&&S.week.some(x=>!D[x.d]||!D[x.l]))S.week=null;if(cook&&!D[cook])cook=null;
  nav.replaceChildren(...[["Today","🏠","Home"],["Pantry","🧺","Pantry"],["Make","🍛","Make"],["Week","📅","Week"],["Group","👨‍👩‍👧","Group"]].map(([t,i,n])=>{const b=el("button",null,{onclick:()=>go(t),className:S.tab===t?"on":""});b.append(el("span",i),el("small",n));return b}));
@@ -560,13 +562,12 @@ function render(){if(S.tab==="Fam"+"ily")S.tab="Group";const nav=document.getEle
     const chips=row(...show.map(k=>btn(name(k),()=>{S.have[k]=S.have[k]?0:1;S.ok=false;save();render()},!!S.have[k])));const f=fold("p"+title,i+" "+title,[chips],!!q);const c=el("small",keys.filter(k=>S.have[k]).length+" / "+keys.length,{className:"count"});f.querySelector("summary").append(c);if(q)f.open=true;return f}))};
   s.oninput=()=>{find=s.value;draw()};draw();v.append(stockBox());const g=btn("See what I can make",()=>go("Make"));g.className="go";v.append(g)}
  if(S.tab==="Gear"){head("What equipment do you have?");const g=el("div",null,{className:"grid"});Object.entries(GEAR).forEach(([k,[i,t,sub]])=>{const x=tile(i,t,sub,()=>{S.gear[k]=S.gear[k]?0:1;save();render()});if(S.gear[k])x.classList.add("on");g.append(x)});v.append(g);const d=btn("See what I can make",()=>go("Make"));d.className="go";v.append(d)}
- if(S.tab==="Make"){head("What do you feel like?");v.append(plateBox());v.append(row(...Object.keys(FEEL).map(x=>btn(x,()=>{feel=x;render()},feel===x))));
+ if(S.tab==="Make"){head("What do you feel like?");const find=el("input",null,{className:"t find",type:"search",placeholder:bn("Search a dish or ingredient"),value:dishQ});v.append(find);const chips=row(...Object.keys(FEEL).map(x=>btn(x,()=>{feel=x;render()},feel===x)));chips.classList.add("chips");v.append(chips);const cards=[],none=el("p","Nothing matches. Try Anything.");
   const list=Object.keys(D).filter(id=>FEEL[feel](id)).map(id=>({id,need:missing(id),gear:noGear(id)})).sort((a,b)=>a.gear.length-b.gear.length||blockers(a.id)-blockers(b.id)||a.need.length-b.need.length);
-  if(!list.length)v.append(el("p","Nothing matches. Try Anything."));
   list.forEach(({id,need,gear})=>{const ok=!need.length&&!gear.length,h=el("div",null,{className:"dish"});h.append(el("span",EMO[id]),el("b",D[id][0]));
    const b=fold("m"+id,"",[]);b.querySelector("summary").replaceWith(Object.assign(el("summary"),{}));const sm=b.querySelector("summary");h.append(el("small",gear.length?"Equipment missing":need.length?"Missing "+need.length:"✅ Ready",{className:"tag"+(ok?" ok":"")}));sm.append(h);
    b.append(el("div","✋ "+D[id][2]+" min of your hands"));if(gear.length)b.append(el("div","Need: "+gear.map(k=>bn(GEAR[k][1])).join(", "),{className:"warn"}));if(need.length)b.append(el("div","Buy: "+need.map(k=>bn(name(k))).join(", ")));
-   swaps(id).forEach(x=>b.append(el("div","⚠ "+x.txt,{className:"warn"})));b.append(row(btn("Cook",()=>{cook=id;step=0;go("Cook")},ok)));v.append(b)})}
+   swaps(id).forEach(x=>b.append(el("div","⚠ "+x.txt,{className:"warn"})));b.append(row(btn("Cook",()=>{cook=id;step=0;go("Cook")},ok)));const words_=[D[id][0],...Object.keys(D[id][3]).map(k=>name(k))];b.dataset.q=words_.concat(words_.map(x=>bn(x))).join(" ").toLowerCase();cards.push(b);v.append(b)});const sift=()=>{dishQ=find.value;const q=dishQ.trim().toLowerCase();let n=0;cards.forEach(c=>{const hit=c.dataset.q.includes(q);c.hidden=!hit;n+=hit});none.hidden=!!n};find.oninput=sift;v.append(none,plateBox());sift()}
  if(S.tab==="Week"){if(!S.week)planFirst(v);else{const c=cost(S.week),meter=el("div",null,{className:"meter"}),fill=el("i");fill.style.width=Math.min(100,c/S.budget*100)+"%";if(c>S.budget)fill.className="over";meter.append(fill);
    v.append(box(el("b","Est. groceries $"+c.toFixed(0)+" of $"+S.budget),meter,budgetBox(),row(btn("Grocery list",()=>go("Shop"),true),btn("New week",plan))));
    const today=new Date().getDay();S.week.forEach((day,i)=>{const kids=[];["l","d"].forEach(s=>{const id=day[s],h=el("div",null,{className:"dish"});h.append(el("span",EMO[id]),el("div",bn(s==="l"?"Lunch: ":"Dinner: ")+bn(D[id][0])));kids.push(h);swaps(id).forEach(x=>kids.push(el("div","⚠ "+x.txt,{className:"warn"})));
